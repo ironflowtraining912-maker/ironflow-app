@@ -248,7 +248,7 @@
           </div>
           <div>
             <label for="regCoachPassword" class="block text-[11px] font-bold text-zinc-400 mb-1">Contraseña</label>
-            <input id="regCoachPassword" type="password" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+            <input id="regCoachPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
           </div>
           <div>
             <span class="block text-[11px] font-bold text-zinc-400 mb-1.5">Elegí tu Plan</span>
@@ -544,6 +544,10 @@
               <span id="coachPlanUsage" class="text-[11px] text-zinc-400 truncate">2 alumnos · Ilimitado</span>
             </div>
             <button id="btnOpenPlansModal" class="text-[11px] font-bold text-cyan-400 hover:underline shrink-0">Cambiar plan</button>
+          </div>
+          <div id="coachCloudBar" class="bg-zinc-900/70 rounded-xl px-3 py-1.5 border border-white/5 flex items-center justify-between gap-2 text-[11px]">
+            <span id="coachCloudStatus" class="text-zinc-400 truncate">Verificando conexión nube...</span>
+            <button id="btnSyncCloudNow" type="button" class="text-lime-400 font-bold hover:underline shrink-0">Sincronizar</button>
           </div>
 
           <!-- New Student Inline Form -->
@@ -1097,11 +1101,32 @@
       return state.coachUid || null;
     }
 
-    async function cloudSaveStudent(stu) {
-      if (!sbClient) return { ok: false, reason: 'no_client' };
-      const uid = await ensureCoachSession();
-      if (!uid) return { ok: false, reason: 'no_session' };
+    function setCloudStatus(text, isOk = true) {
+      const el = document.getElementById('coachCloudStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isOk ? 'text-lime-400 font-semibold truncate' : 'text-amber-400 font-semibold truncate';
+    }
+
+    async function cloudEnsureCoachRow(uid) {
+      if (!sbClient || !uid) return;
       try {
+        await sbClient.from('coaches').upsert({
+          id: uid,
+          name: state.userName || 'Profesor',
+          email: state.userEmail || `${uid}@ironflow.app`,
+          plan: state.coachPlan || 'oro',
+          is_invited: false
+        });
+      } catch (e) {}
+    }
+
+    async function cloudSaveStudent(stu) {
+      if (!sbClient) { setCloudStatus('Modo local (sin Supabase)', false); return { ok: false, reason: 'no_client' }; }
+      const uid = await ensureCoachSession();
+      if (!uid) { setCloudStatus('Sin sesión nube: salí e iniciá sesión', false); return { ok: false, reason: 'no_session' }; }
+      try {
+        await cloudEnsureCoachRow(uid);
         const { error } = await sbClient.from('students').upsert({
           id: stu.id,
           coach_id: uid,
@@ -1116,10 +1141,34 @@
           student_notes: stu.studentNotes || '',
           days: stu.days || []
         });
-        if (error) return { ok: false, reason: error.message };
+        if (error) {
+          setCloudStatus('Error nube: ' + error.message, false);
+          return { ok: false, reason: error.message };
+        }
+        setCloudStatus('☁️ Sincronizado en la nube', true);
         return { ok: true };
       } catch (e) {
+        setCloudStatus('Error de red al guardar', false);
         return { ok: false, reason: e.message || 'error' };
+      }
+    }
+
+    async function syncAllStudentsToCloud() {
+      if (!sbClient) return;
+      const uid = await ensureCoachSession();
+      if (!uid) {
+        setCloudStatus('Sin sesión nube: salí e iniciá sesión', false);
+        showToast('Cerrá sesión (Salir) y volvé a Iniciar Sesión para conectar tu cuenta con la nube.');
+        return;
+      }
+      let okCount = 0;
+      for (const stu of state.students) {
+        const res = await cloudSaveStudent(stu);
+        if (res.ok) okCount++;
+      }
+      if (okCount > 0) {
+        setCloudStatus(`☁️ ${okCount} alumnos guardados en la nube`, true);
+        showToast(`${okCount} alumnos sincronizados en Supabase`);
       }
     }
 
@@ -3352,16 +3401,24 @@
           }
         }
         let found = candidate;
-        if (!valid && sbClient) {
+        if (sbClient) {
           try {
-            const { data: authData } = await sbClient.auth.signInWithPassword({ email, password });
+            let { data: authData, error: signInErr } = await sbClient.auth.signInWithPassword({ email, password });
+            if ((signInErr || !authData || !authData.user) && valid && candidate) {
+              // Usuario existía en localStorage pero no en Supabase Auth todavía: crearlo ahora
+              const signUpRes = await sbClient.auth.signUp({ email, password });
+              authData = signUpRes.data;
+            }
             if (authData && authData.user) {
               valid = true;
               state.coachUid = authData.user.id;
+              await cloudEnsureCoachRow(authData.user.id);
               const { data: coachRow } = await sbClient.from('coaches').select('*').eq('id', authData.user.id).single();
-              found = coachRow
-                ? { name: coachRow.name, email: coachRow.email, plan: coachRow.plan }
-                : { name: email.split('@')[0], email, plan: 'oro' };
+              if (coachRow) {
+                found = { name: coachRow.name, email: coachRow.email, plan: coachRow.plan };
+              } else if (!found) {
+                found = { name: email.split('@')[0], email, plan: 'oro' };
+              }
               await cloudLoadCoachData(authData.user.id);
             }
           } catch (err) {}
@@ -3401,6 +3458,9 @@
         if (sbClient) {
           try {
             const { data, error } = await sbClient.rpc('get_student_by_code', { p_code: code });
+            if (error) {
+              console.warn('Supabase RPC error:', error.message);
+            }
             if (!error && Array.isArray(data) && data.length > 0) {
               const r = data[0];
               match = normalizeStudent({
@@ -3887,6 +3947,11 @@
         });
       });
 
+      ensureCoachSession().then(uid => {
+        if (!sbClient) setCloudStatus('Modo local', false);
+        else if (uid) setCloudStatus('☁️ Nube conectada', true);
+        else setCloudStatus('⚠️ Salí e iniciá sesión para guardar en la nube', false);
+      });
       lucide.createIcons();
     }
 
@@ -3947,6 +4012,10 @@
         e.target.reset();
         document.getElementById('newExerciseForm').classList.add('hidden');
         showToast(`Ejercicio "${name}" agregado a tu biblioteca`);
+      });
+
+      document.getElementById('btnSyncCloudNow').addEventListener('click', () => {
+        syncAllStudentsToCloud();
       });
 
       document.getElementById('coachSearchInput').addEventListener('input', (e) => {
