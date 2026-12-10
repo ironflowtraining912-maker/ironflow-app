@@ -1098,7 +1098,8 @@
           return state.coachUid;
         }
       } catch (e) {}
-      return state.coachUid || null;
+      state.coachUid = null;
+      return null;
     }
 
     function setCloudStatus(text, isOk = true) {
@@ -1128,7 +1129,7 @@
       try {
         await cloudEnsureCoachRow(uid);
         const { error } = await sbClient.from('students').upsert({
-          id: stu.id,
+          id: (stu.id === 'stu-1' || stu.id === 'stu-2') ? `${uid}_${stu.id}` : stu.id,
           coach_id: uid,
           access_code: stu.accessCode,
           name: stu.name,
@@ -1162,13 +1163,21 @@
         return;
       }
       let okCount = 0;
+      let lastErr = '';
       for (const stu of state.students) {
         const res = await cloudSaveStudent(stu);
         if (res.ok) okCount++;
+        else if (res.reason) lastErr = res.reason;
       }
-      if (okCount > 0) {
+      if (okCount === state.students.length && okCount > 0) {
         setCloudStatus(`☁️ ${okCount} alumnos guardados en la nube`, true);
         showToast(`${okCount} alumnos sincronizados en Supabase`);
+      } else if (okCount > 0) {
+        setCloudStatus(`⚠️ ${okCount}/${state.students.length} sincronizados (${lastErr})`, false);
+        showToast(`Se sincronizaron ${okCount} alumnos. Error en otro: ${lastErr}`);
+      } else {
+        setCloudStatus(`⚠️ Error al sincronizar: ${lastErr || 'sin sesión'}`, false);
+        showToast(`No se pudo sincronizar: ${lastErr || 'iniciá sesión de nuevo'}`);
       }
     }
 
@@ -3062,6 +3071,15 @@
       updateMotivationalQuote();
       applyRoleUI();
 
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get('codigo');
+        if (urlCode) {
+          const codeInput = document.getElementById('regStuCode');
+          if (codeInput) codeInput.value = urlCode.trim().toUpperCase();
+        }
+      } catch (e) {}
+
       document.getElementById('tabCoach').addEventListener('click', () => switchMode('coach'));
       document.getElementById('tabWorkout').addEventListener('click', () => switchMode('workout'));
       document.getElementById('btnGoToCoach').addEventListener('click', () => switchMode('coach'));
@@ -3254,19 +3272,22 @@
           state.coachPlan = pending.plan;
           if (sbClient) {
             try {
-              const { data: authData } = await sbClient.auth.signUp({
+              let { data: authData, error: signUpErr } = await sbClient.auth.signUp({
                 email: pending.email,
                 password: pending.password
               });
-              if (authData && authData.user) {
-                state.coachUid = authData.user.id;
-                await sbClient.from('coaches').upsert({
-                  id: authData.user.id,
-                  name: pending.name,
+              if (signUpErr && (!authData || !authData.session)) {
+                const signInRes = await sbClient.auth.signInWithPassword({
                   email: pending.email,
-                  plan: pending.plan,
-                  is_invited: false
+                  password: pending.password
                 });
+                if (signInRes.data && signInRes.data.session) {
+                  authData = signInRes.data;
+                }
+              }
+              if (authData && authData.user && authData.session) {
+                state.coachUid = authData.user.id;
+                await cloudEnsureCoachRow(authData.user.id);
               }
             } catch (err) {}
           }
@@ -3455,11 +3476,12 @@
         errEl.classList.add('hidden');
 
         let match = null;
+        let cloudErrMsg = '';
         if (sbClient) {
           try {
             const { data, error } = await sbClient.rpc('get_student_by_code', { p_code: code });
             if (error) {
-              console.warn('Supabase RPC error:', error.message);
+              cloudErrMsg = error.message || 'Error de consulta';
             }
             if (!error && Array.isArray(data) && data.length > 0) {
               const r = data[0];
@@ -3488,7 +3510,9 @@
 
         if (!match) {
           recordFailedAttempt('studentReg');
-          errEl.textContent = 'Código inválido o todavía no sincronizado en la nube. Pedile a tu profesor el código exacto.';
+          errEl.textContent = cloudErrMsg
+            ? `Error de conexión con la base de datos (${cloudErrMsg}). Avisale a tu profesor.`
+            : `No encontramos ninguna planificación con el código "${code}". Verificá que tu profesor haya tocado "Sincronizar" y tenga "☁️ Nube conectada".`;
           errEl.classList.remove('hidden');
           return;
         }
