@@ -1171,7 +1171,7 @@
       if (!sbClient) initSupabase();
       if (!sbClient) { setCloudStatus('Modo local (sin Supabase)', false); return { ok: false, reason: 'no_client' }; }
       const uid = await ensureCoachSession();
-      if (!uid) { setCloudStatus('Sin sesión nube: salí e iniciá sesión', false); return { ok: false, reason: 'no_session' }; }
+      if (!uid) { setCloudStatus(state.lastCloudAuthError ? ('Auth nube: ' + state.lastCloudAuthError) : 'Sin sesión nube: salí e iniciá sesión', false); return { ok: false, reason: state.lastCloudAuthError || 'no_session' }; }
       try {
         const coachRes = await cloudEnsureCoachRow(uid);
         if (!coachRes.ok) {
@@ -1258,8 +1258,9 @@
       if (!sbClient) return;
       const uid = await ensureCoachSession();
       if (!uid) {
-        setCloudStatus('Sin sesión nube: salí e iniciá sesión', false);
-        showToast('Cerrá sesión (Salir) y volvé a Iniciar Sesión para conectar tu cuenta con la nube.');
+        const detail = state.lastCloudAuthError || 'Cerrá sesión y volvé a Iniciar Sesión.';
+        setCloudStatus('Auth nube: ' + detail, false);
+        showToast('Sin sesión en Supabase: ' + detail);
         return;
       }
       let okCount = 0;
@@ -2163,6 +2164,7 @@
       userName: '',
       userEmail: '',
       coachUid: null,
+      lastCloudAuthError: '',
       coachPlan: 'oro', // 'bronce' | 'plata' | 'oro'
       isCreatorUnlocked: false
     };
@@ -3382,12 +3384,15 @@
           state.userName = pending.name;
           state.userEmail = pending.email;
           state.coachPlan = pending.plan;
+          if (!sbClient) initSupabase();
           if (sbClient) {
+            state.lastCloudAuthError = '';
             try {
               let { data: authData, error: signUpErr } = await sbClient.auth.signUp({
                 email: pending.email,
                 password: pending.password
               });
+              let lastErr = signUpErr ? signUpErr.message : '';
               if (signUpErr && (!authData || !authData.session)) {
                 const signInRes = await sbClient.auth.signInWithPassword({
                   email: pending.email,
@@ -3395,13 +3400,23 @@
                 });
                 if (signInRes.data && signInRes.data.session) {
                   authData = signInRes.data;
+                  lastErr = '';
+                } else if (signInRes.error) {
+                  lastErr = signInRes.error.message || lastErr;
                 }
               }
               if (authData && authData.user && authData.session) {
                 state.coachUid = authData.user.id;
+                state.lastCloudAuthError = '';
                 await cloudEnsureCoachRow(authData.user.id);
+              } else {
+                state.coachUid = null;
+                state.lastCloudAuthError = lastErr || 'Supabase no devolvió sesión (verificá Confirm email)';
               }
-            } catch (err) {}
+            } catch (err) {
+              state.coachUid = null;
+              state.lastCloudAuthError = err.message || 'Error de red con Supabase';
+            }
           }
           window.__pendingCoachReg = null;
         }
@@ -3534,27 +3549,44 @@
           }
         }
         let found = candidate;
+        if (!sbClient) initSupabase();
         if (sbClient) {
+          state.lastCloudAuthError = '';
           try {
             let { data: authData, error: signInErr } = await sbClient.auth.signInWithPassword({ email, password });
-            if ((signInErr || !authData || !authData.user) && valid && candidate) {
+            let lastErr = signInErr ? signInErr.message : '';
+            if ((signInErr || !authData || !authData.session) && valid && candidate) {
               // Usuario existía en localStorage pero no en Supabase Auth todavía: crearlo ahora
               const signUpRes = await sbClient.auth.signUp({ email, password });
-              authData = signUpRes.data;
+              if (signUpRes.data && signUpRes.data.session) {
+                authData = signUpRes.data;
+                lastErr = '';
+              } else if (signUpRes.error) {
+                lastErr = signUpRes.error.message || lastErr;
+              } else if (signUpRes.data && signUpRes.data.user && !signUpRes.data.session) {
+                lastErr = 'Activá tu correo o desactivá "Confirm email" en Supabase Auth';
+              }
             }
-            if (authData && authData.user) {
+            if (authData && authData.user && authData.session) {
               valid = true;
               state.coachUid = authData.user.id;
+              state.lastCloudAuthError = '';
               await cloudEnsureCoachRow(authData.user.id);
-              const { data: coachRow } = await sbClient.from('coaches').select('*').eq('id', authData.user.id).single();
+              const { data: coachRow } = await sbClient.from('coaches').select('*').eq('id', authData.user.id).maybeSingle();
               if (coachRow) {
                 found = { name: coachRow.name, email: coachRow.email, plan: coachRow.plan };
               } else if (!found) {
                 found = { name: email.split('@')[0], email, plan: 'oro' };
               }
               await cloudLoadCoachData(authData.user.id);
+            } else {
+              state.coachUid = null;
+              state.lastCloudAuthError = lastErr || 'Supabase no devolvió sesión';
             }
-          } catch (err) {}
+          } catch (err) {
+            state.coachUid = null;
+            state.lastCloudAuthError = err.message || 'Error de red con Supabase';
+          }
         }
         if (!valid) {
           recordFailedAttempt('coachLogin');
@@ -3619,10 +3651,15 @@
         showToast(`¡Bienvenido/a ${state.studentDisplayName}! Tu rutina está lista.`);
       });
 
-      document.getElementById('btnLogoutRole').addEventListener('click', () => {
+      document.getElementById('btnLogoutRole').addEventListener('click', async () => {
+        if (sbClient) {
+          try { await sbClient.auth.signOut(); } catch (e) {}
+        }
         state.userRole = null;
         state.userName = '';
         state.userEmail = '';
+        state.coachUid = null;
+        state.lastCloudAuthError = '';
         state.loggedInStudentId = null;
         state.studentDisplayName = '';
         state.isCreatorUnlocked = false;
@@ -4065,6 +4102,7 @@
       ensureCoachSession().then(uid => {
         if (!sbClient) setCloudStatus('Modo local', false);
         else if (uid) setCloudStatus('☁️ Nube conectada', true);
+        else if (state.lastCloudAuthError) setCloudStatus('⚠️ ' + state.lastCloudAuthError, false);
         else setCloudStatus('⚠️ Salí e iniciá sesión para guardar en la nube', false);
       });
       lucide.createIcons();
