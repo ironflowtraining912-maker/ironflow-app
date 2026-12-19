@@ -315,11 +315,11 @@
         <span>Volver</span>
       </button>
 
-      <div class="glass rounded-3xl p-6 sm:p-7 border border-lime-400/25 space-y-5">
+      <div class="glass rounded-3xl p-6 sm:p-7 border border-sky-400/30 space-y-5">
         <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-lime-400">Paso Final · Pago del Plan</span>
-            <h2 class="text-xl font-black text-white mt-0.5">Datos de tu Tarjeta</h2>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Paso Final · Pago Seguro</span>
+            <h2 class="text-xl font-black text-white mt-0.5">Pagar con Mercado Pago</h2>
           </div>
           <div class="text-right">
             <div id="checkoutPlanName" class="text-xs font-extrabold text-yellow-400">Plan Oro</div>
@@ -327,49 +327,23 @@
           </div>
         </div>
 
-        <form id="coachPaymentForm" class="space-y-3.5">
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="cardType" value="Crédito" checked class="peer sr-only" />
-              <div class="py-2 rounded-xl text-center text-xs font-bold border border-white/10 bg-zinc-950 text-zinc-400 peer-checked:border-lime-400 peer-checked:text-lime-300 peer-checked:bg-lime-400/10 transition">Tarjeta de Crédito</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="cardType" value="Débito" class="peer sr-only" />
-              <div class="py-2 rounded-xl text-center text-xs font-bold border border-white/10 bg-zinc-950 text-zinc-400 peer-checked:border-lime-400 peer-checked:text-lime-300 peer-checked:bg-lime-400/10 transition">Tarjeta de Débito</div>
-            </label>
-          </div>
-
-          <div>
-            <label for="cardHolder" class="block text-[11px] font-bold text-zinc-400 mb-1">Nombre del Titular (como figura en la tarjeta)</label>
-            <input id="cardHolder" type="text" required placeholder="Ej: MATIAS GOMEZ" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm uppercase text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" />
-          </div>
-
-          <div>
-            <label for="cardNumber" class="block text-[11px] font-bold text-zinc-400 mb-1">Número de Tarjeta</label>
-            <input id="cardNumber" type="text" inputmode="numeric" maxlength="19" required placeholder="0000 0000 0000 0000" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono tracking-widest text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="cardExpiry" class="block text-[11px] font-bold text-zinc-400 mb-1">Vencimiento (MM/AA)</label>
-              <input id="cardExpiry" type="text" inputmode="numeric" maxlength="5" required placeholder="MM/AA" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" />
+        <form id="coachPaymentForm" class="space-y-4">
+          <div class="bg-sky-500/10 border border-sky-400/25 rounded-2xl p-4 space-y-2 text-xs text-zinc-300 leading-relaxed">
+            <div class="flex items-center gap-2 text-sky-300 font-bold">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+              <span>Checkout Pro oficial de Mercado Pago</span>
             </div>
-            <div>
-              <label for="cardCvv" class="block text-[11px] font-bold text-zinc-400 mb-1">Código de Seguridad (CVV)</label>
-              <input id="cardCvv" type="password" inputmode="numeric" maxlength="4" minlength="3" required placeholder="123" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" />
-            </div>
+            <p class="text-zinc-400">Podés abonar con tarjeta de débito, crédito o dinero en cuenta. Apenas Mercado Pago confirma el pago, tu plan se activa automáticamente.</p>
           </div>
 
           <p id="checkoutError" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
 
-          <div class="bg-zinc-900/80 rounded-xl p-3 border border-white/5 text-[11px] text-zinc-400 leading-relaxed">
-            <strong class="text-zinc-200">Modo demostración:</strong> Esta pantalla simula el formulario de pago. Para recibir cobros reales en tu cuenta bancaria, conectá una pasarela (Mercado Pago o Stripe) en tu servidor.
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:from-lime-300 hover:to-emerald-300 text-zinc-950 font-extrabold text-sm transition shadow-lg shadow-lime-400/20 flex items-center justify-center gap-2">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-            <span id="btnPayText">Pagar y Activar Cuenta</span>
+          <button type="submit" id="btnPayMercadoPago" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-zinc-950 font-extrabold text-sm transition shadow-lg shadow-sky-400/20 flex items-center justify-center gap-2">
+            <i data-lucide="credit-card" class="w-4 h-4"></i>
+            <span id="btnPayText">Pagar con Mercado Pago</span>
           </button>
+
+          <p class="text-[11px] text-center text-zinc-500">Serás redirigido de forma segura al sitio oficial de Mercado Pago.</p>
         </form>
       </div>
     </div>
@@ -3192,6 +3166,36 @@
           const codeInput = document.getElementById('regStuCode');
           if (codeInput) codeInput.value = urlCode.trim().toUpperCase();
         }
+        const pagoStatus = params.get('pago');
+        if (pagoStatus === 'ok') {
+          const paidPlan = params.get('plan');
+          if (paidPlan && COACH_PLANS[paidPlan]) state.coachPlan = paidPlan;
+          state.userRole = 'coach';
+          saveState();
+          applyRoleUI();
+          if (sbClient) {
+            ensureCoachSession().then(async (uid) => {
+              if (!uid) return;
+              const { data: coachRow } = await sbClient.from('coaches').select('plan').eq('id', uid).maybeSingle();
+              if (coachRow && coachRow.plan && COACH_PLANS[coachRow.plan]) {
+                state.coachPlan = coachRow.plan;
+                saveState();
+                applyRoleUI();
+              }
+            });
+          }
+          setTimeout(() => {
+            if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            showToast('¡Pago aprobado en Mercado Pago! Tu plan ya está activo.');
+          }, 300);
+          window.history.replaceState({}, '', window.location.pathname);
+        } else if (pagoStatus === 'pendiente') {
+          setTimeout(() => showToast('Tu pago en Mercado Pago está pendiente. Apenas se acredite se activa tu plan.'), 300);
+          window.history.replaceState({}, '', window.location.pathname);
+        } else if (pagoStatus === 'error') {
+          setTimeout(() => showToast('El pago no se completó en Mercado Pago. Podés volver a intentarlo.'), 300);
+          window.history.replaceState({}, '', window.location.pathname);
+        }
       } catch (e) {}
 
       document.getElementById('tabCoach').addEventListener('click', () => switchMode('coach'));
@@ -3339,100 +3343,93 @@
         document.getElementById('viewCoachAuth').classList.remove('hidden');
       });
 
-      document.getElementById('cardNumber').addEventListener('input', (e) => {
-        const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
-        e.target.value = digits.replace(/(.{4})/g, '$1 ').trim();
-      });
-
-      document.getElementById('cardExpiry').addEventListener('input', (e) => {
-        const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
-        e.target.value = digits.length > 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits;
-      });
-
       document.getElementById('coachPaymentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const pending = window.__pendingCoachReg;
         const errEl = document.getElementById('checkoutError');
-        const numDigits = document.getElementById('cardNumber').value.replace(/\D/g, '');
-        const exp = document.getElementById('cardExpiry').value.trim();
-
-        if (numDigits.length < 13) {
-          errEl.textContent = 'Ingresá un número de tarjeta válido.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (!/^\d{2}\/\d{2}$/.test(exp)) {
-          errEl.textContent = 'Ingresá el vencimiento en formato MM/AA.';
-          errEl.classList.remove('hidden');
-          return;
-        }
+        const payBtn = document.getElementById('btnPayMercadoPago');
+        const payText = document.getElementById('btnPayText');
         errEl.classList.add('hidden');
 
-        if (pending) {
-          const coaches = getSavedCoaches();
-          const salt = generateSalt();
-          const passwordHash = await hashSecret(pending.password, salt);
-          coaches.push({
-            name: pending.name,
-            email: pending.email,
-            salt,
-            passwordHash,
-            plan: pending.plan
-          });
-          saveCoaches(coaches);
+        const targetPlan = (pending && pending.plan) ? pending.plan : (state.coachPlan || 'oro');
+        const targetEmail = (pending && pending.email) ? pending.email : (state.userEmail || '');
+        const targetName = (pending && pending.name) ? pending.name : (state.userName || 'Profesor');
 
-          state.userName = pending.name;
-          state.userEmail = pending.email;
-          state.coachPlan = pending.plan;
+        if (payBtn) payBtn.disabled = true;
+        if (payText) payText.textContent = 'Conectando con Mercado Pago...';
+
+        try {
+          if (pending) {
+            const coaches = getSavedCoaches();
+            if (!coaches.some(c => c.email === pending.email)) {
+              const salt = generateSalt();
+              const passwordHash = await hashSecret(pending.password, salt);
+              coaches.push({
+                name: pending.name,
+                email: pending.email,
+                salt,
+                passwordHash,
+                plan: pending.plan
+              });
+              saveCoaches(coaches);
+            }
+            state.userName = pending.name;
+            state.userEmail = pending.email;
+            state.coachPlan = pending.plan;
+          }
+
           if (!sbClient) initSupabase();
-          if (sbClient) {
-            state.lastCloudAuthError = '';
-            try {
-              let { data: authData, error: signUpErr } = await sbClient.auth.signUp({
+          let coachId = state.coachUid;
+          if (sbClient && pending) {
+            let { data: authData, error: signUpErr } = await sbClient.auth.signUp({
+              email: pending.email,
+              password: pending.password
+            });
+            if (signUpErr && (!authData || !authData.session)) {
+              const signInRes = await sbClient.auth.signInWithPassword({
                 email: pending.email,
                 password: pending.password
               });
-              let lastErr = signUpErr ? signUpErr.message : '';
-              if (signUpErr && (!authData || !authData.session)) {
-                const signInRes = await sbClient.auth.signInWithPassword({
-                  email: pending.email,
-                  password: pending.password
-                });
-                if (signInRes.data && signInRes.data.session) {
-                  authData = signInRes.data;
-                  lastErr = '';
-                } else if (signInRes.error) {
-                  lastErr = signInRes.error.message || lastErr;
-                }
+              if (signInRes.data && signInRes.data.session) {
+                authData = signInRes.data;
               }
-              if (authData && authData.user && authData.session) {
-                state.coachUid = authData.user.id;
-                state.lastCloudAuthError = '';
-                await cloudEnsureCoachRow(authData.user.id);
-              } else {
-                state.coachUid = null;
-                state.lastCloudAuthError = lastErr || 'Supabase no devolvió sesión (verificá Confirm email)';
-              }
-            } catch (err) {
-              state.coachUid = null;
-              state.lastCloudAuthError = err.message || 'Error de red con Supabase';
+            }
+            if (authData && authData.user) {
+              coachId = authData.user.id;
+              state.coachUid = coachId;
+              await cloudEnsureCoachRow(coachId);
             }
           }
-          window.__pendingCoachReg = null;
-        }
+          if (!coachId) {
+            coachId = await ensureCoachSession();
+          }
+          if (!coachId) {
+            throw new Error('Primero iniciá sesión en tu cuenta de Profesor para vincular el pago.');
+          }
 
-        state.userRole = 'coach';
-        saveState();
-        document.getElementById('registerCoachForm').reset();
-        e.target.reset();
-        document.getElementById('viewCoachCheckout').classList.add('hidden');
-        applyRoleUI();
-        switchMode('coach');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+          saveState();
+
+          const res = await fetch('/api/create-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              coachId,
+              email: targetEmail,
+              name: targetName,
+              plan: targetPlan
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.init_point) {
+            throw new Error(data.error || 'No se pudo iniciar el checkout. Verificá MP_ACCESS_TOKEN en Vercel.');
+          }
+          window.location.href = data.init_point;
+        } catch (err) {
+          errEl.textContent = err.message || 'Error al conectar con Mercado Pago.';
+          errEl.classList.remove('hidden');
+          if (payBtn) payBtn.disabled = false;
+          if (payText) payText.textContent = 'Pagar con Mercado Pago';
         }
-        showToast(`¡Pago simulado aprobado! ${COACH_PLANS[state.coachPlan].name} activado.`);
       });
 
       document.getElementById('btnCoachAuthRegister').addEventListener('click', () => {
@@ -3519,7 +3516,6 @@
         document.getElementById('checkoutPlanName').textContent = planInfo.name;
         document.getElementById('checkoutPlanPrice').innerHTML = `$${planInfo.price} USD<span class="text-[10px] font-normal text-zinc-400">/mes</span>`;
         document.getElementById('btnPayText').textContent = `Pagar $${planInfo.price} USD y Activar`;
-        document.getElementById('cardHolder').value = name.toUpperCase();
 
         document.getElementById('viewCoachAuth').classList.add('hidden');
         document.getElementById('viewCoachCheckout').classList.remove('hidden');
@@ -3918,7 +3914,6 @@
           document.getElementById('checkoutPlanName').textContent = planInfo.name;
           document.getElementById('checkoutPlanPrice').innerHTML = `$${planInfo.price} USD<span class="text-[10px] font-normal text-zinc-400">/mes</span>`;
           document.getElementById('btnPayText').textContent = `Pagar $${planInfo.price} USD y Activar`;
-          document.getElementById('cardHolder').value = req.name.toUpperCase();
           document.getElementById('viewInvitePending').classList.add('hidden');
           document.getElementById('viewCoachCheckout').classList.remove('hidden');
         } else {
