@@ -597,6 +597,10 @@
                   <span>Código: <strong id="coachActiveCode">LUCAS-4821</strong></span>
                   <i data-lucide="copy" class="w-3 h-3 ml-0.5"></i>
                 </button>
+                <button id="btnCopyStudentLink" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 hover:bg-cyan-400/25 transition flex items-center gap-1" title="Copiar link directo con el código del alumno">
+                  <i data-lucide="link" class="w-3 h-3"></i>
+                  <span>Link directo</span>
+                </button>
               </div>
               <h2 id="coachActiveName" class="text-xl sm:text-2xl font-black text-white mt-1">Lucas Martínez</h2>
               <p id="coachActiveNotes" class="text-xs text-zinc-400 mt-0.5">Sin lesiones reportadas</p>
@@ -1109,39 +1113,99 @@
       el.className = isOk ? 'text-lime-400 font-semibold truncate' : 'text-amber-400 font-semibold truncate';
     }
 
+    function normalizeCodeKey(code) {
+      return String(code || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    }
+
+    let __cloudSaveTimer = null;
+    function scheduleCloudSave(stu) {
+      if (!stu) return;
+      clearTimeout(__cloudSaveTimer);
+      __cloudSaveTimer = setTimeout(() => {
+        cloudSaveStudent(stu);
+      }, 600);
+    }
+
     async function cloudEnsureCoachRow(uid) {
-      if (!sbClient || !uid) return;
+      if (!sbClient) initSupabase();
+      if (!sbClient || !uid) return { ok: false, reason: 'no_client' };
       try {
-        await sbClient.from('coaches').upsert({
+        const { data: existing, error: selErr } = await sbClient
+          .from('coaches')
+          .select('id')
+          .eq('id', uid)
+          .maybeSingle();
+        if (!selErr && existing && existing.id) {
+          return { ok: true };
+        }
+        const safeEmail = (state.userEmail || '').trim().toLowerCase() || `${uid}@ironflow.app`;
+        const { error: insErr } = await sbClient.from('coaches').upsert({
           id: uid,
-          name: state.userName || 'Profesor',
-          email: state.userEmail || `${uid}@ironflow.app`,
+          name: (state.userName || 'Profesor').trim(),
+          email: safeEmail,
           plan: state.coachPlan || 'oro',
           is_invited: false
-        });
-      } catch (e) {}
+        }, { onConflict: 'id' });
+        if (insErr) {
+          if ((insErr.message || '').toLowerCase().includes('coaches_email_key')) {
+            // Email ya registrado con otro auth.uid: reintentar con alias técnico para no bloquear FK
+            const { error: fallbackErr } = await sbClient.from('coaches').upsert({
+              id: uid,
+              name: (state.userName || 'Profesor').trim(),
+              email: `${uid}@ironflow.app`,
+              plan: state.coachPlan || 'oro',
+              is_invited: false
+            }, { onConflict: 'id' });
+            if (fallbackErr) return { ok: false, reason: fallbackErr.message };
+            return { ok: true };
+          }
+          return { ok: false, reason: insErr.message };
+        }
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: e.message || 'error' };
+      }
     }
 
     async function cloudSaveStudent(stu) {
+      if (!sbClient) initSupabase();
       if (!sbClient) { setCloudStatus('Modo local (sin Supabase)', false); return { ok: false, reason: 'no_client' }; }
       const uid = await ensureCoachSession();
       if (!uid) { setCloudStatus('Sin sesión nube: salí e iniciá sesión', false); return { ok: false, reason: 'no_session' }; }
       try {
-        await cloudEnsureCoachRow(uid);
-        const { error } = await sbClient.from('students').upsert({
-          id: (stu.id === 'stu-1' || stu.id === 'stu-2') ? `${uid}_${stu.id}` : stu.id,
+        const coachRes = await cloudEnsureCoachRow(uid);
+        if (!coachRes.ok) {
+          setCloudStatus('Error perfil profe: ' + coachRes.reason, false);
+          return { ok: false, reason: coachRes.reason };
+        }
+        const cleanCode = (stu.accessCode || generateStudentCode(stu.name)).trim().toUpperCase();
+        stu.accessCode = cleanCode;
+        const dbId = (stu.id === 'stu-1' || stu.id === 'stu-2') ? `${uid}_${stu.id}` : stu.id;
+        const payload = {
+          id: dbId,
           coach_id: uid,
-          access_code: stu.accessCode,
-          name: stu.name,
-          goal: stu.goal,
-          level: stu.level,
-          days_count: stu.daysCount,
+          access_code: cleanCode,
+          name: (stu.name || 'Alumno').trim(),
+          goal: stu.goal || 'General',
+          level: stu.level || 'Intermedio',
+          days_count: stu.daysCount || 3,
           active_day_idx: stu.activeDayIdx || 0,
           notes: stu.notes || '',
           coach_message: stu.coachMessage || '',
           student_notes: stu.studentNotes || '',
           days: stu.days || []
-        });
+        };
+        let { error } = await sbClient.from('students').upsert(payload, { onConflict: 'id' });
+        if (error && (error.message || '').toLowerCase().includes('access_code')) {
+          const updatePayload = { ...payload };
+          delete updatePayload.id;
+          const updRes = await sbClient
+            .from('students')
+            .update(updatePayload)
+            .eq('coach_id', uid)
+            .eq('access_code', cleanCode);
+          error = updRes.error;
+        }
         if (error) {
           setCloudStatus('Error nube: ' + error.message, false);
           return { ok: false, reason: error.message };
@@ -1152,6 +1216,42 @@
         setCloudStatus('Error de red al guardar', false);
         return { ok: false, reason: e.message || 'error' };
       }
+    }
+
+    async function fetchStudentFromCloud(rawCode) {
+      if (!sbClient) initSupabase();
+      const cleanCode = String(rawCode || '').trim().toUpperCase();
+      const keyCode = normalizeCodeKey(cleanCode);
+      if (!cleanCode || !keyCode) return { match: null, errorMsg: '' };
+      if (!sbClient) return { match: null, errorMsg: '' };
+      try {
+        const { data, error } = await sbClient.rpc('get_student_by_code', { p_code: cleanCode });
+        if (error) {
+          return { match: null, errorMsg: error.message || 'Error de consulta' };
+        }
+        const row = Array.isArray(data) ? data[0] : (data && data.id ? data : null);
+        if (row) {
+          const match = normalizeStudent({
+            id: row.id,
+            accessCode: (row.access_code || cleanCode).trim().toUpperCase(),
+            name: row.name,
+            goal: row.goal,
+            level: row.level,
+            daysCount: row.days_count,
+            activeDayIdx: row.active_day_idx,
+            notes: row.notes,
+            coachMessage: row.coach_message,
+            studentNotes: row.student_notes,
+            days: row.days
+          });
+          const idx = state.students.findIndex(s => s.id === match.id || normalizeCodeKey(s.accessCode) === keyCode);
+          if (idx >= 0) state.students[idx] = match; else state.students.push(match);
+          return { match, errorMsg: '' };
+        }
+      } catch (err) {
+        return { match: null, errorMsg: err.message || 'Error de conexión' };
+      }
+      return { match: null, errorMsg: '' };
     }
 
     async function syncAllStudentsToCloud() {
@@ -1186,9 +1286,9 @@
       try {
         const { data: stuRows } = await sbClient.from('students').select('*').eq('coach_id', uid);
         if (Array.isArray(stuRows) && stuRows.length > 0) {
-          state.students = stuRows.map(r => normalizeStudent({
+          const cloudList = stuRows.map(r => normalizeStudent({
             id: r.id,
-            accessCode: r.access_code,
+            accessCode: (r.access_code || '').trim().toUpperCase(),
             name: r.name,
             goal: r.goal,
             level: r.level,
@@ -1199,7 +1299,19 @@
             studentNotes: r.student_notes,
             days: r.days
           }));
-          state.activeStudentId = state.students[0].id;
+          const cloudCodes = new Set(cloudList.map(s => normalizeCodeKey(s.accessCode)));
+          const localOnly = state.students.filter(s =>
+            s &&
+            s.id !== 'stu-1' &&
+            s.id !== 'stu-2' &&
+            !cloudCodes.has(normalizeCodeKey(s.accessCode))
+          );
+          state.students = [...cloudList, ...localOnly];
+          if (!state.students.some(s => s.id === state.activeStudentId)) {
+            state.activeStudentId = state.students[0].id;
+          }
+          // Subir automáticamente cualquier alumno local que todavía no estuviera en la nube
+          localOnly.forEach(s => cloudSaveStudent(s));
         }
         const { data: exRows } = await sbClient.from('custom_exercises').select('*').eq('coach_id', uid);
         if (Array.isArray(exRows)) {
@@ -2135,7 +2247,7 @@
     function saveState() {
       if (sbClient && state.userRole === 'coach' && state.coachUid) {
         const activeStu = getActiveStudent();
-        if (activeStu) cloudSaveStudent(activeStu);
+        if (activeStu) scheduleCloudSave(activeStu);
       }
       try {
         localStorage.setItem('ironflow_state_v2', JSON.stringify({
@@ -3465,6 +3577,7 @@
       document.getElementById('registerStudentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const errEl = document.getElementById('regStuError');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
         const rl = isRateLimited('studentReg');
         if (rl.blocked) {
           errEl.textContent = `Demasiados intentos. Esperá ${rl.secs}s antes de probar otro código.`;
@@ -3473,40 +3586,17 @@
         }
         const name = document.getElementById('regStuName').value.trim();
         const code = document.getElementById('regStuCode').value.trim().toUpperCase();
+        const codeKey = normalizeCodeKey(code);
         errEl.classList.add('hidden');
 
-        let match = null;
-        let cloudErrMsg = '';
-        if (sbClient) {
-          try {
-            const { data, error } = await sbClient.rpc('get_student_by_code', { p_code: code });
-            if (error) {
-              cloudErrMsg = error.message || 'Error de consulta';
-            }
-            if (!error && Array.isArray(data) && data.length > 0) {
-              const r = data[0];
-              match = normalizeStudent({
-                id: r.id,
-                accessCode: r.access_code,
-                name: r.name,
-                goal: r.goal,
-                level: r.level,
-                daysCount: r.days_count,
-                activeDayIdx: r.active_day_idx,
-                notes: r.notes,
-                coachMessage: r.coach_message,
-                studentNotes: r.student_notes,
-                days: r.days
-              });
-              const idx = state.students.findIndex(s => s.id === match.id);
-              if (idx >= 0) state.students[idx] = match; else state.students.push(match);
-            }
-          } catch (err) {}
-        }
+        const origBtnText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Buscando tu rutina...'; }
 
+        let { match, errorMsg: cloudErrMsg } = await fetchStudentFromCloud(code);
         if (!match) {
-          match = state.students.find(s => (s.accessCode || '').trim().toUpperCase() === code);
+          match = state.students.find(s => normalizeCodeKey(s.accessCode) === codeKey);
         }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
 
         if (!match) {
           recordFailedAttempt('studentReg');
@@ -3546,6 +3636,7 @@
         const noteText = document.getElementById('studentNotesToCoachInput').value.trim();
         student.studentNotes = noteText;
         saveState();
+        if (!sbClient) initSupabase();
         if (sbClient && student.accessCode) {
           try { await sbClient.rpc('save_student_note', { p_code: student.accessCode, p_note: noteText }); } catch (e) {}
         }
@@ -4160,20 +4251,47 @@
         }
       });
 
-      document.getElementById('studentLoginForm').addEventListener('submit', (e) => {
+      const copyLinkBtn = document.getElementById('btnCopyStudentLink');
+      if (copyLinkBtn) {
+        copyLinkBtn.addEventListener('click', () => {
+          const student = getActiveStudent();
+          if (!student) return;
+          const url = `${window.location.origin}${window.location.pathname}?codigo=${encodeURIComponent(student.accessCode)}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast(`Link directo para ${student.name} copiado`)).catch(() => showToast(`Link: ${url}`));
+          } else {
+            showToast(`Link: ${url}`);
+          }
+        });
+      }
+
+      document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const regName = document.getElementById('studentRegName').value.trim();
         const code = document.getElementById('studentRegCode').value.trim().toUpperCase();
+        const codeKey = normalizeCodeKey(code);
         const errEl = document.getElementById('studentLoginError');
-        const match = state.students.find(s => (s.accessCode || '').toUpperCase() === code);
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const origBtnText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Buscando tu rutina...'; }
+
+        let { match, errorMsg: cloudErrMsg } = await fetchStudentFromCloud(code);
         if (!match) {
-          errEl.textContent = 'Código inválido. Verificá con tu profesor el código exacto.';
+          match = state.students.find(s => normalizeCodeKey(s.accessCode) === codeKey);
+        }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
+
+        if (!match) {
+          errEl.textContent = cloudErrMsg
+            ? `Error de base de datos (${cloudErrMsg}). Avisale a tu profesor.`
+            : 'Código inválido o todavía no sincronizado por tu profesor.';
           errEl.classList.remove('hidden');
           return;
         }
         errEl.classList.add('hidden');
         state.loggedInStudentId = match.id;
         state.studentDisplayName = regName || match.name;
+        saveState();
         e.target.reset();
         renderWorkoutMode();
         showToast(`¡Bienvenido/a ${state.studentDisplayName}! Planificación desbloqueada.`);
