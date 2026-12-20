@@ -1148,34 +1148,34 @@
       }, 600);
     }
 
-    async function cloudEnsureCoachRow(uid) {
+    async function cloudEnsureCoachRow(uid, initialPlan = 'pending') {
       if (!sbClient) initSupabase();
       if (!sbClient || !uid) return { ok: false, reason: 'no_client' };
       try {
         const { data: existing, error: selErr } = await sbClient
           .from('coaches')
-          .select('id')
+          .select('id, plan, is_invited')
           .eq('id', uid)
           .maybeSingle();
         if (!selErr && existing && existing.id) {
-          return { ok: true };
+          return { ok: true, row: existing };
         }
         const safeEmail = (state.userEmail || '').trim().toLowerCase() || `${uid}@ironflow.app`;
+        const safePlan = initialPlan || 'pending';
         const { error: insErr } = await sbClient.from('coaches').upsert({
           id: uid,
           name: (state.userName || 'Profesor').trim(),
           email: safeEmail,
-          plan: state.coachPlan || 'oro',
+          plan: safePlan,
           is_invited: false
         }, { onConflict: 'id' });
         if (insErr) {
           if ((insErr.message || '').toLowerCase().includes('coaches_email_key')) {
-            // Email ya registrado con otro auth.uid: reintentar con alias técnico para no bloquear FK
             const { error: fallbackErr } = await sbClient.from('coaches').upsert({
               id: uid,
               name: (state.userName || 'Profesor').trim(),
               email: `${uid}@ironflow.app`,
-              plan: state.coachPlan || 'oro',
+              plan: safePlan,
               is_invited: false
             }, { onConflict: 'id' });
             if (fallbackErr) return { ok: false, reason: fallbackErr.message };
@@ -5024,6 +5024,15 @@
               const { data: coachRow } = await sbClient.from('coaches').select('plan').eq('id', uid).maybeSingle();
               if (coachRow && coachRow.plan && COACH_PLANS[coachRow.plan]) {
                 state.coachPlan = coachRow.plan;
+                state.userRole = 'coach';
+                const coaches = getSavedCoaches();
+                const idx = coaches.findIndex(c => c.email === (state.userEmail || '').toLowerCase());
+                if (idx !== -1) {
+                  coaches[idx].plan = coachRow.plan;
+                  coaches[idx].paid = true;
+                  delete coaches[idx].pendingPlan;
+                  saveCoaches(coaches);
+                }
                 saveState();
                 applyRoleUI();
               }
@@ -5247,21 +5256,30 @@
         try {
           if (pending) {
             const coaches = getSavedCoaches();
-            if (!coaches.some(c => c.email === pending.email)) {
-              const salt = generateSalt();
-              const passwordHash = await hashSecret(pending.password, salt);
+            const existingIdx = coaches.findIndex(c => c.email === pending.email);
+            const salt = generateSalt();
+            const passwordHash = await hashSecret(pending.password, salt);
+            if (existingIdx === -1) {
               coaches.push({
                 name: pending.name,
                 email: pending.email,
                 salt,
                 passwordHash,
-                plan: pending.plan
+                plan: 'pending',
+                pendingPlan: pending.plan,
+                paid: false
               });
-              saveCoaches(coaches);
+            } else if (coaches[existingIdx].paid === false || coaches[existingIdx].plan === 'pending') {
+              coaches[existingIdx].name = pending.name;
+              coaches[existingIdx].salt = salt;
+              coaches[existingIdx].passwordHash = passwordHash;
+              coaches[existingIdx].pendingPlan = pending.plan;
+              coaches[existingIdx].plan = 'pending';
+              coaches[existingIdx].paid = false;
             }
+            saveCoaches(coaches);
             state.userName = pending.name;
             state.userEmail = pending.email;
-            state.coachPlan = pending.plan;
           }
 
           if (!sbClient) initSupabase();
@@ -5283,7 +5301,7 @@
             if (authData && authData.user) {
               coachId = authData.user.id;
               state.coachUid = coachId;
-              await cloudEnsureCoachRow(coachId);
+              await cloudEnsureCoachRow(coachId, 'pending');
             }
           }
           if (!coachId) {
@@ -5344,8 +5362,9 @@
         if (!name || !email || !password) return;
 
         const coaches = getSavedCoaches();
-        if (coaches.some(c => c.email === email)) {
-          errEl.textContent = 'Ese correo ya está registrado. Usá "Iniciar Sesión".';
+        const existingLocal = coaches.find(c => c.email === email);
+        if (existingLocal && existingLocal.paid !== false && COACH_PLANS[existingLocal.plan]) {
+          errEl.textContent = 'Ese correo ya está registrado con un plan activo. Usá "Iniciar Sesión".';
           errEl.classList.remove('hidden');
           return;
         }
@@ -5456,14 +5475,24 @@
               valid = true;
               state.coachUid = authData.user.id;
               state.lastCloudAuthError = '';
-              await cloudEnsureCoachRow(authData.user.id);
+              await cloudEnsureCoachRow(authData.user.id, 'pending');
               const { data: coachRow } = await sbClient.from('coaches').select('*').eq('id', authData.user.id).maybeSingle();
               if (coachRow) {
-                found = { name: coachRow.name, email: coachRow.email, plan: coachRow.plan };
+                const isCloudPaid = Boolean(COACH_PLANS[coachRow.plan]) || Boolean(coachRow.is_invited);
+                found = {
+                  name: coachRow.name,
+                  email: coachRow.email,
+                  plan: isCloudPaid ? coachRow.plan : 'pending',
+                  paid: isCloudPaid,
+                  isInvited: Boolean(coachRow.is_invited),
+                  pendingPlan: (candidate && candidate.pendingPlan) ? candidate.pendingPlan : 'bronce'
+                };
               } else if (!found) {
-                found = { name: email.split('@')[0], email, plan: 'oro' };
+                found = { name: email.split('@')[0], email, plan: 'pending', paid: false, pendingPlan: 'bronce' };
               }
-              await cloudLoadCoachData(authData.user.id);
+              if (found.paid || found.isInvited) {
+                await cloudLoadCoachData(authData.user.id);
+              }
             } else {
               state.coachUid = null;
               state.lastCloudAuthError = lastErr || 'Supabase no devolvió sesión';
@@ -5481,10 +5510,33 @@
         }
         resetRateLimit('coachLogin');
         errEl.classList.add('hidden');
+
+        const hasActivePlan = Boolean(found && (found.isInvited || (found.paid !== false && COACH_PLANS[found.plan])));
+        if (!hasActivePlan) {
+          // Cuenta creada pero SIN pago confirmado: obligar a pasar por Mercado Pago
+          const planToPay = (found && found.pendingPlan && COACH_PLANS[found.pendingPlan]) ? found.pendingPlan : 'bronce';
+          state.userRole = null;
+          state.userName = (found && found.name) ? found.name : email.split('@')[0];
+          state.userEmail = email;
+          window.__pendingCoachReg = null;
+          window.__pendingPlanChange = planToPay;
+          const pInfo = COACH_PLANS[planToPay];
+          document.getElementById('checkoutPlanTitle').textContent = `Plan ${pInfo.label}`;
+          document.getElementById('checkoutPlanPrice').textContent = formatARS(pInfo.priceARS);
+          const ckErr = document.getElementById('checkoutError');
+          if (ckErr) {
+            ckErr.textContent = 'Tu cuenta todavía no tiene un pago confirmado. Completá el pago en Mercado Pago para activar tu plan.';
+            ckErr.classList.remove('hidden');
+          }
+          e.target.reset();
+          showOnboardingStep('viewCoachCheckout');
+          return;
+        }
+
         state.userRole = 'coach';
         state.userName = found.name;
         state.userEmail = found.email;
-        state.coachPlan = found.plan || 'oro';
+        state.coachPlan = COACH_PLANS[found.plan] ? found.plan : 'bronce';
         saveState();
         e.target.reset();
         applyRoleUI();
