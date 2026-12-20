@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
   <title>IRONFLOW — Armador de Rutinas de Gimnasio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -630,8 +632,15 @@
               <input id="coachSearchInput" type="text" placeholder="Buscar ejercicio para asignar (ej: glúteo, potencia, unilateral, core...)" class="w-full bg-zinc-950 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400 transition" />
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <select id="coachExerciseSelect" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"></select>
-              <button id="btnCoachWatchSelected" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-cyan-400 border border-white/10 flex items-center justify-center gap-1.5 transition">
+              <div class="flex-1 flex flex-col sm:flex-row gap-2 min-w-0">
+                <select id="coachCategorySelect" class="sm:w-44 bg-zinc-950 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-cyan-300 focus:outline-none focus:border-cyan-400 cursor-pointer">
+                  <option value="">Categoría...</option>
+                </select>
+                <select id="coachExerciseSelect" disabled class="flex-1 min-w-0 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option value="">Primero elegí una categoría</option>
+                </select>
+              </div>
+              <button id="btnCoachWatchSelected" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-cyan-400 border border-white/10 flex items-center justify-center gap-1.5 transition shrink-0">
                 <i data-lucide="play" class="w-3.5 h-3.5 fill-cyan-400"></i>
                 <span>Ver Video</span>
               </button>
@@ -666,15 +675,19 @@
               <div>
                 <label for="customExMuscle" class="block text-[11px] font-bold text-zinc-400 mb-1">Grupo muscular</label>
                 <select id="customExMuscle" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
-                  <option value="Pecho">Pecho</option>
-                  <option value="Espalda">Espalda</option>
                   <option value="Piernas">Piernas</option>
                   <option value="Glúteos">Glúteos</option>
-                  <option value="Potencia">Potencia</option>
-                  <option value="Unilateral">Unilateral</option>
-                  <option value="Hombros">Hombros</option>
-                  <option value="Brazos">Brazos</option>
                   <option value="Core">Core</option>
+                  <option value="Potencia">Potencia</option>
+                  <option value="Pliometría">Pliometría</option>
+                  <option value="Aceleración">Aceleración</option>
+                  <option value="Unipodal">Unipodal</option>
+                  <option value="Unilateral">Unilateral</option>
+                  <option value="Tríceps">Tríceps</option>
+                  <option value="Hombros">Hombros</option>
+                  <option value="Bíceps">Bíceps</option>
+                  <option value="Espalda">Espalda</option>
+                  <option value="Pecho">Pecho</option>
                 </select>
               </div>
             </div>
@@ -732,36 +745,67 @@
 
       <!-- Modal Body -->
       <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Interactive Video Player Canvas -->
+        <!-- Real YouTube Video / Custom Video Player -->
         <div class="relative rounded-2xl overflow-hidden bg-zinc-950 border border-white/10">
-          <div class="relative w-full aspect-video flex items-center justify-center">
-            <canvas id="exerciseCanvas" width="720" height="405" class="w-full h-full block"></canvas>
+          <div class="relative w-full aspect-video flex items-center justify-center bg-black">
+            <iframe id="youtubeEmbedFrame" src="" title="Video del ejercicio" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="hidden w-full h-full border-0"></iframe>
             <video id="customExerciseVideo" controls loop playsinline class="hidden w-full h-full object-contain bg-black"></video>
-            <!-- Top Overlay Badge -->
-            <div class="absolute top-3 left-3 flex items-center gap-2 bg-zinc-900/85 backdrop-blur px-3 py-1.5 rounded-full border border-white/10">
+            <div id="youtubeEmptyState" class="hidden w-full h-full flex flex-col items-center justify-center text-center p-6 space-y-3 bg-gradient-to-b from-zinc-900/90 to-zinc-950">
+              <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center">
+                <i data-lucide="youtube" class="w-7 h-7"></i>
+              </div>
+              <div class="space-y-1 max-w-md">
+                <p class="text-sm font-black text-white">Todavía no cargaste un video de YouTube para este ejercicio</p>
+                <p class="text-xs text-zinc-400">Buscá una persona real haciéndolo en YouTube, copiá el link y pegalo acá abajo para que se reproduzca directo dentro de la app.</p>
+              </div>
+              <a id="btnEmptyYoutubeSearch" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                <span>Buscar este ejercicio en YouTube</span>
+              </a>
+            </div>
+            <canvas id="exerciseCanvas" width="720" height="405" class="hidden w-full h-full block"></canvas>
+            <!-- Top Overlay Badge (solo visible en modo animación opcional) -->
+            <div class="hidden absolute top-3 left-3 flex items-center gap-2 bg-zinc-900/85 backdrop-blur px-3 py-1.5 rounded-full border border-white/10">
               <span class="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span>
               <span id="videoPhaseLabel" class="text-xs font-bold text-white">Fase Excéntrica (Bajada)</span>
             </div>
-            <div class="absolute top-3 right-3 bg-zinc-900/85 backdrop-blur px-3 py-1.5 rounded-full border border-white/10 text-xs font-bold text-cyan-300">
+            <div class="hidden absolute top-3 right-3 bg-zinc-900/85 backdrop-blur px-3 py-1.5 rounded-full border border-white/10 text-xs font-bold text-cyan-300">
               <span id="videoRepLabel">Rep 1</span>
             </div>
           </div>
 
+          <!-- Coach YouTube URL Assign Bar -->
+          <div id="modalYoutubeAssignBar" class="hidden px-4 py-3 bg-zinc-900/95 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="modalYoutubeUrlInput" type="url" placeholder="Pegá el link de YouTube (ej: youtube.com/watch?v=... o youtu.be/...)" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-400" />
+            <button id="btnSaveModalYoutube" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Guardar video</span>
+            </button>
+            <button id="btnClearModalYoutube" type="button" title="Volver a la silueta animada" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-white/10 text-xs font-bold flex items-center justify-center gap-1 transition shrink-0">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Quitar</span>
+            </button>
+          </div>
+
           <!-- Video Controls Bar -->
           <div class="px-4 py-2.5 bg-zinc-900/95 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
+            <div id="canvasControlsWrap" class="hidden flex items-center gap-2">
               <button id="btnPlayPause" class="w-8 h-8 rounded-lg bg-lime-400 hover:bg-lime-300 text-zinc-950 flex items-center justify-center transition">
                 <i id="playPauseIcon" data-lucide="pause" class="w-4 h-4 fill-zinc-950"></i>
               </button>
               <button id="btnSpeedToggle" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 border border-white/10">1.0x</button>
+              <input id="videoScrubber" type="range" min="0" max="100" value="0" class="w-28 sm:w-40 accent-lime-400 cursor-pointer h-1.5 bg-zinc-700 rounded-lg" />
             </div>
-            <div class="flex-1 min-w-[140px] flex items-center gap-2">
-              <input id="videoScrubber" type="range" min="0" max="100" value="0" class="w-full accent-lime-400 cursor-pointer h-1.5 bg-zinc-700 rounded-lg" />
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="btnToggleYoutubeAssign" type="button" class="hidden px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-white/10 text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Usar link propio</span>
+              </button>
+              <a id="btnYoutubeSearch" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+                <span>Abrir en YouTube</span>
+              </a>
             </div>
-            <a id="btnYoutubeSearch" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition">
-              <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
-              <span>Ver en YouTube</span>
-            </a>
           </div>
         </div>
 
@@ -1578,7 +1622,7 @@
       {
         id: 'curl-biceps',
         name: 'Curl de Bíceps con Barra',
-        muscle: 'Brazos',
+        muscle: 'Bíceps',
         equipment: 'Barra Z o recta',
         difficulty: 'Principiante',
         defaultSets: 3,
@@ -1600,7 +1644,7 @@
       {
         id: 'extension-triceps',
         name: 'Extensión de Tríceps en Polea',
-        muscle: 'Brazos',
+        muscle: 'Tríceps',
         equipment: 'Polea alta con soga',
         difficulty: 'Principiante',
         defaultSets: 3,
@@ -1997,6 +2041,1606 @@
           'Balancear el cuerpo entre repeticiones.'
         ],
         breathing: 'Exhalá al elevar las piernas, inhalá al descender.'
+      },
+      {
+        id: 'sentadilla-frontal',
+        name: 'Sentadilla Frontal con Barra',
+        muscle: 'Piernas',
+        equipment: 'Barra olímpica',
+        difficulty: 'Avanzado',
+        defaultSets: 4,
+        defaultReps: '6-8',
+        defaultRest: 120,
+        defaultWeight: 60,
+        animType: 'squat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Sentadilla+Frontal+con+Barra+tecnica+correcta',
+        cues: ['Codos altos y torso bien vertical durante toda la bajada.'],
+        mistakes: ['Dejar caer los codos y redondear la espalda alta.'],
+        breathing: 'Inhalá profundo antes de bajar, exhalá al subir.'
+      },
+      {
+        id: 'hack-squat',
+        name: 'Sentadilla Hack en Máquina',
+        muscle: 'Piernas',
+        equipment: 'Máquina Hack',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-12',
+        defaultRest: 90,
+        defaultWeight: 80,
+        animType: 'squat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Sentadilla+Hack+en+M%C3%A1quina+tecnica+correcta',
+        cues: ['Pies firmes en la plataforma, bajada controlada sin despegar la zona lumbar.'],
+        mistakes: ['Bloquear con golpe las rodillas arriba.'],
+        breathing: 'Inhalá al descender, exhalá al empujar.'
+      },
+      {
+        id: 'peso-muerto-rumano',
+        name: 'Peso Muerto Rumano con Barra',
+        muscle: 'Piernas',
+        equipment: 'Barra olímpica',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-10',
+        defaultRest: 90,
+        defaultWeight: 60,
+        animType: 'deadlift',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Peso+Muerto+Rumano+con+Barra+tecnica+correcta',
+        cues: ['Empujá la cadera hacia atrás manteniendo la barra pegada a los muslos.'],
+        mistakes: ['Flexionar demasiado las rodillas o curvar la espalda.'],
+        breathing: 'Inhalá en la bajada, exhalá al extender la cadera.'
+      },
+      {
+        id: 'gemelos-de-pie',
+        name: 'Elevación de Gemelos de Pie',
+        muscle: 'Piernas',
+        equipment: 'Máquina / Barra',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 40,
+        animType: 'legext',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Elevaci%C3%B3n+de+Gemelos+de+Pie+tecnica+correcta',
+        cues: ['Pausa de 1 segundo arriba y estiramiento completo abajo.'],
+        mistakes: ['Rebotar rápido usando inercia.'],
+        breathing: 'Inhalá al bajar talones, exhalá al elevar.'
+      },
+      {
+        id: 'puente-gluteo-barra',
+        name: 'Puente de Glúteo con Barra',
+        muscle: 'Glúteos',
+        equipment: 'Barra olímpica',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 50,
+        animType: 'hipthrust',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Puente+de+Gl%C3%BAteo+con+Barra+tecnica+correcta',
+        cues: ['Apoyá la espalda en el piso y apretá glúteos 2 segundos arriba.'],
+        mistakes: ['Hiperextender la zona lumbar en vez de retroversión pélvica.'],
+        breathing: 'Inhalá al bajar, exhalá al subir cadera.'
+      },
+      {
+        id: 'hip-thrust-maquina',
+        name: 'Hip Thrust en Máquina',
+        muscle: 'Glúteos',
+        equipment: 'Máquina de glúteos',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10-12',
+        defaultRest: 90,
+        defaultWeight: 60,
+        animType: 'hipthrust',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Hip+Thrust+en+M%C3%A1quina+tecnica+correcta',
+        cues: ['Mentón ligeramente recogido y mirada al frente.'],
+        mistakes: ['Empujar con la punta de los pies en lugar de los talones.'],
+        breathing: 'Inhalá al descender, exhalá en la contracción.'
+      },
+      {
+        id: 'sumo-deadlift-gluteo',
+        name: 'Peso Muerto Sumo con Mancuerna',
+        muscle: 'Glúteos',
+        equipment: 'Mancuerna pesada',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 32,
+        animType: 'deadlift',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Peso+Muerto+Sumo+con+Mancuerna+tecnica+correcta',
+        cues: ['Punta de pies hacia afuera y rodillas alineadas con los pies.'],
+        mistakes: ['Colapsar las rodillas hacia adentro.'],
+        breathing: 'Inhalá abajo, exhalá al subir.'
+      },
+      {
+        id: 'abduccion-banda',
+        name: 'Caminata Lateral con Banda',
+        muscle: 'Glúteos',
+        equipment: 'Banda elástica',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '15/lado',
+        defaultRest: 45,
+        defaultWeight: 0,
+        animType: 'abduction',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Caminata+Lateral+con+Banda+tecnica+correcta',
+        cues: ['Mantené semisentadilla y tensión constante en la banda.'],
+        mistakes: ['Arrastrar los pies juntándolos por completo.'],
+        breathing: 'Respiración fluida y controlada.'
+      },
+      {
+        id: 'frog-pump',
+        name: 'Frog Pump con Mancuerna',
+        muscle: 'Glúteos',
+        equipment: 'Mancuerna / Colchoneta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '15-20',
+        defaultRest: 45,
+        defaultWeight: 16,
+        animType: 'hipthrust',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Frog+Pump+con+Mancuerna+tecnica+correcta',
+        cues: ['Plantas de los pies enfrentadas y rodillas abiertas.'],
+        mistakes: ['Subir rápido sin apretar al final.'],
+        breathing: 'Exhalá al elevar la pelvis.'
+      },
+      {
+        id: 'step-up-gluteo',
+        name: 'Subida al Cajón Enfocada en Glúteo',
+        muscle: 'Glúteos',
+        equipment: 'Cajón + Mancuernas',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10/pierna',
+        defaultRest: 75,
+        defaultWeight: 20,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Subida+al+Caj%C3%B3n+Enfocada+en+Gl%C3%BAteo+tecnica+correcta',
+        cues: ['Incliná levemente el torso hacia adelante y empujá con el talón de arriba.'],
+        mistakes: ['Impulsarte con la pierna de atrás.'],
+        breathing: 'Inhalá al bajar, exhalá al subir.'
+      },
+      {
+        id: 'pull-through-polea',
+        name: 'Pull Through en Polea Baja',
+        muscle: 'Glúteos',
+        equipment: 'Polea + Cuerda',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 25,
+        animType: 'swing',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Pull+Through+en+Polea+Baja+tecnica+correcta',
+        cues: ['Bisagra de cadera limpia sintiendo el estiramiento posterior.'],
+        mistakes: ['Tirar con los brazos en vez de extender la cadera.'],
+        breathing: 'Inhalá al llevar cadera atrás, exhalá al cerrar.'
+      },
+      {
+        id: 'plancha-lateral',
+        name: 'Plancha Lateral Isométrica',
+        muscle: 'Core',
+        equipment: 'Colchoneta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '30-45s/lado',
+        defaultRest: 45,
+        defaultWeight: 0,
+        animType: 'plank',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Plancha+Lateral+Isom%C3%A9trica+tecnica+correcta',
+        cues: ['Cadera alta y cuerpo en una línea recta desde tobillo a hombro.'],
+        mistakes: ['Dejar caer la cadera hacia el suelo.'],
+        breathing: 'Respiración nasal corta manteniendo tensión.'
+      },
+      {
+        id: 'dead-bug',
+        name: 'Dead Bug Controlado',
+        muscle: 'Core',
+        equipment: 'Colchoneta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10/lado',
+        defaultRest: 45,
+        defaultWeight: 0,
+        animType: 'crunch',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Dead+Bug+Controlado+tecnica+correcta',
+        cues: ['Mantené la zona lumbar pegada al piso en todo momento.'],
+        mistakes: ['Arquear la espalda baja al estirar la pierna.'],
+        breathing: 'Exhalá al extender brazo y pierna contrarios.'
+      },
+      {
+        id: 'pallof-press',
+        name: 'Press Pallof Antirotación',
+        muscle: 'Core',
+        equipment: 'Polea / Banda',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '12/lado',
+        defaultRest: 60,
+        defaultWeight: 15,
+        animType: 'twist',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Pallof+Antirotaci%C3%B3n+tecnica+correcta',
+        cues: ['Empujá al frente resistiendo que la polea gire tu torso.'],
+        mistakes: ['Inclinar o rotar los hombros.'],
+        breathing: 'Exhalá al extender los brazos al frente.'
+      },
+      {
+        id: 'bird-dog',
+        name: 'Bird Dog de Estabilidad',
+        muscle: 'Core',
+        equipment: 'Colchoneta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10/lado',
+        defaultRest: 45,
+        defaultWeight: 0,
+        animType: 'plank',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Bird+Dog+de+Estabilidad+tecnica+correcta',
+        cues: ['Alargá brazo y pierna contrarios sin mover la pelvis.'],
+        mistakes: ['Levantar demasiado la pierna arqueando la lumbar.'],
+        breathing: 'Exhalá durante la pausa de 2 segundos.'
+      },
+      {
+        id: 'farmer-carry',
+        name: 'Paseo del Granjero (Farmer Carry)',
+        muscle: 'Core',
+        equipment: 'Mancuernas / Kettlebells',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '30-40m',
+        defaultRest: 60,
+        defaultWeight: 40,
+        animType: 'deadlift',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Paseo+del+Granjero+%28Farmer+Carry%29+tecnica+correcta',
+        cues: ['Hombros atrás, pecho alto y pasos firmes sin balancear el torso.'],
+        mistakes: ['Encorvar los hombros o caminar apresurado.'],
+        breathing: 'Respiración corta con abdomen firme.'
+      },
+      {
+        id: 'hang-power-clean',
+        name: 'Cargada Colgante (Hang Clean)',
+        muscle: 'Potencia',
+        equipment: 'Barra olímpica',
+        difficulty: 'Avanzado',
+        defaultSets: 4,
+        defaultReps: '4-5',
+        defaultRest: 120,
+        defaultWeight: 50,
+        animType: 'clean',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Cargada+Colgante+%28Hang+Clean%29+tecnica+correcta',
+        cues: ['Triple extensión explosiva desde la cadera y recepción sólida.'],
+        mistakes: ['Tirar solo con los brazos antes de extender la cadera.'],
+        breathing: 'Inhalá antes de jalar, exhalá al recibir.'
+      },
+      {
+        id: 'push-press',
+        name: 'Push Press Explosivo',
+        muscle: 'Potencia',
+        equipment: 'Barra olímpica',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '5-6',
+        defaultRest: 105,
+        defaultWeight: 50,
+        animType: 'ohp',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Push+Press+Explosivo+tecnica+correcta',
+        cues: ['Pequeño dip vertical de rodillas y empuje violento hacia arriba.'],
+        mistakes: ['Inclinar el torso hacia adelante en el dip.'],
+        breathing: 'Inhalá en el dip, exhalá al bloquear arriba.'
+      },
+      {
+        id: 'medball-slam',
+        name: 'Lanzamiento de Balón Medicinal al Suelo',
+        muscle: 'Potencia',
+        equipment: 'Balón medicinal',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '8-10',
+        defaultRest: 60,
+        defaultWeight: 8,
+        animType: 'swing',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Lanzamiento+de+Bal%C3%B3n+Medicinal+al+Suelo+tecnica+correcta',
+        cues: ['Extendete completo arriba y golpeá el suelo usando el core.'],
+        mistakes: ['Encorvar la espalda sin flexionar cadera.'],
+        breathing: 'Exhalá fuerte en cada impacto.'
+      },
+      {
+        id: 'snatch-mancuerna',
+        name: 'Arranque con Mancuerna (DB Snatch)',
+        muscle: 'Potencia',
+        equipment: 'Mancuerna',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '5/brazo',
+        defaultRest: 90,
+        defaultWeight: 20,
+        animType: 'clean',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Arranque+con+Mancuerna+%28DB+Snatch%29+tecnica+correcta',
+        cues: ['Subida explosiva pegada al cuerpo terminando firme sobre la cabeza.'],
+        mistakes: ['Alejar la mancuerna del cuerpo al subir.'],
+        breathing: 'Exhalá en el tirón explosivo.'
+      },
+      {
+        id: 'thruster-barra',
+        name: 'Thruster con Barra',
+        muscle: 'Potencia',
+        equipment: 'Barra olímpica',
+        difficulty: 'Avanzado',
+        defaultSets: 4,
+        defaultReps: '6-8',
+        defaultRest: 120,
+        defaultWeight: 40,
+        animType: 'clean',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Thruster+con+Barra+tecnica+correcta',
+        cues: ['Usá el impulso de la sentadilla para lanzar la barra arriba.'],
+        mistakes: ['Separar la sentadilla del empuje de hombros.'],
+        breathing: 'Inhalá al bajar, exhalá al empujar arriba.'
+      },
+      {
+        id: 'hip-thrust-explosivo',
+        name: 'Hip Thrust Explosivo',
+        muscle: 'Potencia',
+        equipment: 'Barra / Banda',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '6',
+        defaultRest: 90,
+        defaultWeight: 45,
+        animType: 'hipthrust',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Hip+Thrust+Explosivo+tecnica+correcta',
+        cues: ['Subida a máxima velocidad y bajada controlada.'],
+        mistakes: ['Perder tensión en la base antes de la siguiente repetición.'],
+        breathing: 'Exhalá con fuerza al extender la cadera.'
+      },
+      {
+        id: 'broad-jump-carga',
+        name: 'Salto Horizontal con Mancuernas Livianas',
+        muscle: 'Potencia',
+        equipment: 'Mancuernas livianas',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '5',
+        defaultRest: 90,
+        defaultWeight: 10,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salto+Horizontal+con+Mancuernas+Livianas+tecnica+correcta',
+        cues: ['Brazos atrás, cadera explosiva y aterrizaje suave.'],
+        mistakes: ['Aterrizar con rodillas rígidas.'],
+        breathing: 'Exhalá en el despegue.'
+      },
+      {
+        id: 'drop-jump',
+        name: 'Drop Jump (Salto con Caída)',
+        muscle: 'Pliometría',
+        equipment: 'Cajón 30-50cm',
+        difficulty: 'Avanzado',
+        defaultSets: 4,
+        defaultReps: '4-5',
+        defaultRest: 120,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Drop+Jump+%28Salto+con+Ca%C3%ADda%29+tecnica+correcta',
+        cues: ['Mínimo tiempo de contacto con el piso y rebote máximo.'],
+        mistakes: ['Dejar hundir los talones al tocar el suelo.'],
+        breathing: 'Respiración rápida entre saltos.'
+      },
+      {
+        id: 'countermovement-jump',
+        name: 'Salto con Contramovimiento (CMJ)',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '5-6',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salto+con+Contramovimiento+%28CMJ%29+tecnica+correcta',
+        cues: ['Flexión rápida de cadera y despegue vertical explosivo.'],
+        mistakes: ['Quedarte frenado abajo antes de saltar.'],
+        breathing: 'Exhalá en el despegue.'
+      },
+      {
+        id: 'pogo-jumps',
+        name: 'Saltos Pogo de Tobillo',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10-12',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Saltos+Pogo+de+Tobillo+tecnica+correcta',
+        cues: ['Tobillos rígidos, rodillas casi extendidas y rebote elástico.'],
+        mistakes: ['Doblar demasiado las rodillas en cada salto.'],
+        breathing: 'Respiración constante.'
+      },
+      {
+        id: 'skater-jumps',
+        name: 'Saltos Laterales de Patinador',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '8/lado',
+        defaultRest: 75,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Saltos+Laterales+de+Patinador+tecnica+correcta',
+        cues: ['Empuje lateral potente y recepción estable en una pierna.'],
+        mistakes: ['Caer con rodilla en valgo hacia adentro.'],
+        breathing: 'Exhalá al despegar hacia el costado.'
+      },
+      {
+        id: 'broad-jump',
+        name: 'Salto Horizontal (Broad Jump)',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '5',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salto+Horizontal+%28Broad+Jump%29+tecnica+correcta',
+        cues: ['Proyectá cadera y brazos hacia adelante aterrizando equilibrado.'],
+        mistakes: ['Aterrizar inclinado hacia atrás o con pies juntos.'],
+        breathing: 'Exhalá en el impulso.'
+      },
+      {
+        id: 'split-squat-jump',
+        name: 'Salto en Zancada (Split Squat Jump)',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '6/lado',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salto+en+Zancada+%28Split+Squat+Jump%29+tecnica+correcta',
+        cues: ['Buscá altura máxima manteniendo el tronco estable.'],
+        mistakes: ['Golpear la rodilla trasera contra el suelo.'],
+        breathing: 'Exhalá al saltar.'
+      },
+      {
+        id: 'hurdle-hops',
+        name: 'Saltos Continuos sobre Vallas',
+        muscle: 'Pliometría',
+        equipment: 'Vallas bajas',
+        difficulty: 'Avanzado',
+        defaultSets: 4,
+        defaultReps: '5',
+        defaultRest: 120,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Saltos+Continuos+sobre+Vallas+tecnica+correcta',
+        cues: ['Contacto reactivo mínimo entre valla y valla.'],
+        mistakes: ['Frenar entre cada salto.'],
+        breathing: 'Exhalá rítmico en cada despegue.'
+      },
+      {
+        id: 'tuck-jumps',
+        name: 'Saltos con Rodillas al Pecho (Tuck Jump)',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '6-8',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Saltos+con+Rodillas+al+Pecho+%28Tuck+Jump%29+tecnica+correcta',
+        cues: ['Llevá rodillas alto arriba y amortiguá suave al caer.'],
+        mistakes: ['Agachar el pecho hacia las rodillas.'],
+        breathing: 'Exhalá al despegar.'
+      },
+      {
+        id: 'clap-pushup',
+        name: 'Flexiones Pliométricas con Palmada',
+        muscle: 'Pliometría',
+        equipment: 'Peso corporal',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '5-8',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Flexiones+Pliom%C3%A9tricas+con+Palmada+tecnica+correcta',
+        cues: ['Empuje explosivo con abdomen firme en todo el recorrido.'],
+        mistakes: ['Dejar caer la cadera al aterrizar.'],
+        breathing: 'Exhalá fuerte al empujar.'
+      },
+      {
+        id: 'depth-jump-horizontal',
+        name: 'Salto de Profundidad a Horizontal',
+        muscle: 'Pliometría',
+        equipment: 'Cajón bajo',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '4-5',
+        defaultRest: 120,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salto+de+Profundidad+a+Horizontal+tecnica+correcta',
+        cues: ['Caída suave seguida de impulso horizontal máximo.'],
+        mistakes: ['Perder postura de triple flexión al caer.'],
+        breathing: 'Exhalá al lanzar el salto.'
+      },
+      {
+        id: 'wall-drive',
+        name: 'Wall Drive de Aceleración',
+        muscle: 'Aceleración',
+        equipment: 'Pared',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '6/pierna',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Wall+Drive+de+Aceleraci%C3%B3n+tecnica+correcta',
+        cues: ['Ángulo de 45°, glúteo firme y rodilla arriba en línea.'],
+        mistakes: ['Arquear la espalda lumbar al empujar.'],
+        breathing: 'Respiración corta y rítmica.'
+      },
+      {
+        id: 'sprint-10m',
+        name: 'Sprint de 10 Metros Salida Baja',
+        muscle: 'Aceleración',
+        equipment: 'Pista / Césped',
+        difficulty: 'Intermedio',
+        defaultSets: 5,
+        defaultReps: '10m',
+        defaultRest: 120,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Sprint+de+10+Metros+Salida+Baja+tecnica+correcta',
+        cues: ['Mantené el cuerpo inclinado adelante los primeros 5 pasos.'],
+        mistakes: ['Enderezar el torso apenas salís.'],
+        breathing: 'Inhalá antes de salir, exhalá progresivo.'
+      },
+      {
+        id: 'sled-push',
+        name: 'Empuje de Trineo Pesado (Sled Push)',
+        muscle: 'Aceleración',
+        equipment: 'Trineo con discos',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '15m',
+        defaultRest: 120,
+        defaultWeight: 40,
+        animType: 'legpress',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Empuje+de+Trineo+Pesado+%28Sled+Push%29+tecnica+correcta',
+        cues: ['Pasos cortos y potentes aplicando fuerza hacia atrás.'],
+        mistakes: ['Saltar verticalmente en vez de avanzar horizontal.'],
+        breathing: 'Exhalación corta en cada empuje.'
+      },
+      {
+        id: 'band-sprint-start',
+        name: 'Salida con Banda de Resistencia',
+        muscle: 'Aceleración',
+        equipment: 'Banda elástica',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-10m',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salida+con+Banda+de+Resistencia+tecnica+correcta',
+        cues: ['Ángulo agresivo hacia adelante empujando fuerte el suelo.'],
+        mistakes: ['Correr con pasos demasiado largos y frenados.'],
+        breathing: 'Respiración controlada y explosiva.'
+      },
+      {
+        id: 'falling-start',
+        name: 'Salida por Caída (Falling Start)',
+        muscle: 'Aceleración',
+        equipment: 'Pista / Césped',
+        difficulty: 'Principiante',
+        defaultSets: 5,
+        defaultReps: '10-15m',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salida+por+Ca%C3%ADda+%28Falling+Start%29+tecnica+correcta',
+        cues: ['Dejate caer hasta perder el equilibrio y atacá con la primera zancada.'],
+        mistakes: ['Apoyar el talón al salir.'],
+        breathing: 'Exhalá al romper la salida.'
+      },
+      {
+        id: 'a-skip-explosivo',
+        name: 'A-Skip Reactivo de Técnica',
+        muscle: 'Aceleración',
+        equipment: 'Peso corporal',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '20m',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=A-Skip+Reactivo+de+T%C3%A9cnica+tecnica+correcta',
+        cues: ['Rodilla alta, punta del pie armada (dorsiflexión) y braceo firme.'],
+        mistakes: ['Inclinar la espalda hacia atrás.'],
+        breathing: 'Respiración fluida.'
+      },
+      {
+        id: 'half-kneeling-start',
+        name: 'Salida desde Media Rodilla',
+        muscle: 'Aceleración',
+        equipment: 'Pista / Césped',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10m/lado',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salida+desde+Media+Rodilla+tecnica+correcta',
+        cues: ['Explosión inmediata desde la pierna delantera con braceo opuesto.'],
+        mistakes: ['Levantarse derecho antes de avanzar.'],
+        breathing: 'Exhalá en la primera aceleración.'
+      },
+      {
+        id: 'heavy-sled-march',
+        name: 'Marcha Pesada con Trineo',
+        muscle: 'Aceleración',
+        equipment: 'Trineo pesado',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '20m',
+        defaultRest: 90,
+        defaultWeight: 60,
+        animType: 'legpress',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Marcha+Pesada+con+Trineo+tecnica+correcta',
+        cues: ['Pausa breve arriba con cada rodilla y empuje firme del talón al metatarso.'],
+        mistakes: ['Aflojar el abdomen y quebrar la cadera.'],
+        breathing: 'Respiración profunda y constante.'
+      },
+      {
+        id: 'three-point-start',
+        name: 'Salida de 3 Apoyos (3-Point Start)',
+        muscle: 'Aceleración',
+        equipment: 'Pista / Césped',
+        difficulty: 'Avanzado',
+        defaultSets: 4,
+        defaultReps: '15m',
+        defaultRest: 150,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salida+de+3+Apoyos+%283-Point+Start%29+tecnica+correcta',
+        cues: ['Peso cargado hacia adelante y proyección potente al primer paso.'],
+        mistakes: ['Mirar demasiado arriba al despegar.'],
+        breathing: 'Aguantá breve al salir, exhalá luego.'
+      },
+      {
+        id: 'wicket-run',
+        name: 'Aceleración con Mini Vallas (Wickets)',
+        muscle: 'Aceleración',
+        equipment: 'Mini vallas',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '20m',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Aceleraci%C3%B3n+con+Mini+Vallas+%28Wickets%29+tecnica+correcta',
+        cues: ['Contacto de metatarso debajo de la cadera.'],
+        mistakes: ['Estirar la pierna por delante del cuerpo.'],
+        breathing: 'Respiración natural y relajada.'
+      },
+      {
+        id: 'sentadilla-pistola',
+        name: 'Sentadilla Pistola Asistida (Pistol Squat)',
+        muscle: 'Unipodal',
+        equipment: 'TRX / Cajón',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '6-8/pierna',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'squat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Sentadilla+Pistola+Asistida+%28Pistol+Squat%29+tecnica+correcta',
+        cues: ['Rodilla alineada con el pie y talón siempre apoyado.'],
+        mistakes: ['Despegar el talón o colapsar hacia adentro.'],
+        breathing: 'Inhalá al bajar, exhalá al subir.'
+      },
+      {
+        id: 'hip-thrust-unipodal',
+        name: 'Hip Thrust a Una Pierna',
+        muscle: 'Unipodal',
+        equipment: 'Banco + Mancuerna',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12/pierna',
+        defaultRest: 75,
+        defaultWeight: 16,
+        animType: 'hipthrust',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Hip+Thrust+a+Una+Pierna+tecnica+correcta',
+        cues: ['Pelvis nivelada sin dejar caer el lado libre.'],
+        mistakes: ['Rotar la cadera al empujar.'],
+        breathing: 'Exhalá en la extensión de cadera.'
+      },
+      {
+        id: 'rdl-unipodal-mancuerna',
+        name: 'Peso Muerto Rumano Unipodal (Mancuerna)',
+        muscle: 'Unipodal',
+        equipment: 'Mancuerna / Kettlebell',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10/pierna',
+        defaultRest: 75,
+        defaultWeight: 18,
+        animType: 'slrdl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Peso+Muerto+Rumano+Unipodal+%28Mancuerna%29+tecnica+correcta',
+        cues: ['Extendé la pierna libre hacia atrás manteniendo la cadera cerrada.'],
+        mistakes: ['Abrir la cadera hacia el costado.'],
+        breathing: 'Inhalá al inclinar, exhalá al subir.'
+      },
+      {
+        id: 'elevacion-gemelo-unipodal',
+        name: 'Gemelo a Una Pierna en Escalón',
+        muscle: 'Unipodal',
+        equipment: 'Escalón / Disco',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15/pierna',
+        defaultRest: 45,
+        defaultWeight: 10,
+        animType: 'legext',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Gemelo+a+Una+Pierna+en+Escal%C3%B3n+tecnica+correcta',
+        cues: ['Rango completo arriba y abajo sin balancearte.'],
+        mistakes: ['Recortar la bajada del talón.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'curl-femoral-unipodal',
+        name: 'Curl Femoral Deslizante a 1 Pierna',
+        muscle: 'Unipodal',
+        equipment: 'Slide / Toalla',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '8-10/pierna',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'legcurl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+Femoral+Deslizante+a+1+Pierna+tecnica+correcta',
+        cues: ['Mantené la cadera elevada durante todo el deslizamiento.'],
+        mistakes: ['Apoyar la cadera en el piso entre repeticiones.'],
+        breathing: 'Exhalá al acercar el talón.'
+      },
+      {
+        id: 'prensa-unipodal',
+        name: 'Prensa 45° a Una Pierna',
+        muscle: 'Unipodal',
+        equipment: 'Prensa 45°',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12/pierna',
+        defaultRest: 75,
+        defaultWeight: 50,
+        animType: 'slpress',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Prensa+45%C2%B0+a+Una+Pierna+tecnica+correcta',
+        cues: ['Pie alto y firme sin despegar el glúteo del respaldo.'],
+        mistakes: ['Bloquear brusco la rodilla arriba.'],
+        breathing: 'Inhalá al bajar, exhalá al empujar.'
+      },
+      {
+        id: 'step-down',
+        name: 'Step Down Excéntrico Controlado',
+        muscle: 'Unipodal',
+        equipment: 'Cajón / Step',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10/pierna',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Step+Down+Exc%C3%A9ntrico+Controlado+tecnica+correcta',
+        cues: ['Bajá en 3 segundos tocando suave el talón libre abajo.'],
+        mistakes: ['Dejar que la rodilla se meta hacia adentro.'],
+        breathing: 'Inhalá al bajar, exhalá al volver.'
+      },
+      {
+        id: 'skater-squat',
+        name: 'Skater Squat (Sentadilla Patinador)',
+        muscle: 'Unipodal',
+        equipment: 'Colchoneta',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '8/pierna',
+        defaultRest: 75,
+        defaultWeight: 0,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Skater+Squat+%28Sentadilla+Patinador%29+tecnica+correcta',
+        cues: ['Tocá suave la rodilla trasera en la colchoneta y subí.'],
+        mistakes: ['Caer golpeando la rodilla atrás.'],
+        breathing: 'Inhalá al descender, exhalá al subir.'
+      },
+      {
+        id: 'single-leg-box-hop',
+        name: 'Salto al Cajón a Una Pierna',
+        muscle: 'Unipodal',
+        equipment: 'Cajón bajo',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '5/pierna',
+        defaultRest: 90,
+        defaultWeight: 0,
+        animType: 'boxjump',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Salto+al+Caj%C3%B3n+a+Una+Pierna+tecnica+correcta',
+        cues: ['Aterrizaje suave y pausa estable de 2 segundos arriba.'],
+        mistakes: ['Caer desequilibrado hacia un lado.'],
+        breathing: 'Exhalá al despegar.'
+      },
+      {
+        id: 'puente-isometrico-unipodal',
+        name: 'Puente de Glúteo Isométrico Unipodal',
+        muscle: 'Unipodal',
+        equipment: 'Colchoneta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '30s/pierna',
+        defaultRest: 45,
+        defaultWeight: 0,
+        animType: 'hipthrust',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Puente+de+Gl%C3%BAteo+Isom%C3%A9trico+Unipodal+tecnica+correcta',
+        cues: ['Empujá firme con el talón y sostené la cadera alineada.'],
+        mistakes: ['Compensar arqueando la espalda.'],
+        breathing: 'Respiración pausada y profunda.'
+      },
+      {
+        id: 'press-militar-unilateral',
+        name: 'Press Militar a 1 Brazo con Mancuerna',
+        muscle: 'Unilateral',
+        equipment: 'Mancuerna',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '8-10/brazo',
+        defaultRest: 60,
+        defaultWeight: 14,
+        animType: 'ohp',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Militar+a+1+Brazo+con+Mancuerna+tecnica+correcta',
+        cues: ['Abdomen bien apretado para no inclinar el torso hacia el otro lado.'],
+        mistakes: ['Arquear la espalda baja.'],
+        breathing: 'Exhalá al empujar hacia arriba.'
+      },
+      {
+        id: 'jalon-unilateral-polea',
+        name: 'Jalón Unilateral en Polea Alta',
+        muscle: 'Unilateral',
+        equipment: 'Polea alta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10-12/brazo',
+        defaultRest: 60,
+        defaultWeight: 22,
+        animType: 'pulldown',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Jal%C3%B3n+Unilateral+en+Polea+Alta+tecnica+correcta',
+        cues: ['Llevá el codo hacia el bolsillo de la cadera sintiendo el dorsal.'],
+        mistakes: ['Rotar el torso para ayudar con el peso.'],
+        breathing: 'Exhalá al bajar la polea.'
+      },
+      {
+        id: 'landmine-press-unilateral',
+        name: 'Press Landmine a 1 Brazo',
+        muscle: 'Unilateral',
+        equipment: 'Barra landmine',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10/brazo',
+        defaultRest: 60,
+        defaultWeight: 25,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Landmine+a+1+Brazo+tecnica+correcta',
+        cues: ['Trayectoria diagonal natural cuidando la escápula.'],
+        mistakes: ['Encoger el hombro hacia la oreja.'],
+        breathing: 'Exhalá al empujar.'
+      },
+      {
+        id: 'remo-polea-unilateral',
+        name: 'Remo Sentado Unilateral en Polea',
+        muscle: 'Unilateral',
+        equipment: 'Polea baja',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10-12/brazo',
+        defaultRest: 60,
+        defaultWeight: 20,
+        animType: 'singlerow',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Remo+Sentado+Unilateral+en+Polea+tecnica+correcta',
+        cues: ['Estirá suave la escápula al frente y cerrala firme atrás.'],
+        mistakes: ['Dar tirón con la zona lumbar.'],
+        breathing: 'Exhalá al traccionar.'
+      },
+      {
+        id: 'zancada-mancuerna-contralateral',
+        name: 'Zancada con Carga Contralateral',
+        muscle: 'Unilateral',
+        equipment: '1 Mancuerna',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10/lado',
+        defaultRest: 75,
+        defaultWeight: 16,
+        animType: 'lunge',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Zancada+con+Carga+Contralateral+tecnica+correcta',
+        cues: ['Sostené la mancuerna en el lado opuesto a la pierna que trabaja.'],
+        mistakes: ['Inclinar los hombros hacia el peso.'],
+        breathing: 'Inhalá al bajar, exhalá al subir.'
+      },
+      {
+        id: 'apertura-unilateral-polea',
+        name: 'Cruce / Apertura Unilateral en Polea',
+        muscle: 'Unilateral',
+        equipment: 'Polea media',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '12/brazo',
+        defaultRest: 60,
+        defaultWeight: 12,
+        animType: 'fly',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Cruce+%2F+Apertura+Unilateral+en+Polea+tecnica+correcta',
+        cues: ['Estabilizá el core mientras cruzás al frente.'],
+        mistakes: ['Girar la cadera con cada repetición.'],
+        breathing: 'Exhalá al cerrar al frente.'
+      },
+      {
+        id: 'carry-maleta',
+        name: 'Paseo de Maleta (Suitcase Carry)',
+        muscle: 'Unilateral',
+        equipment: '1 Mancuerna / KB',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '30m/lado',
+        defaultRest: 60,
+        defaultWeight: 20,
+        animType: 'deadlift',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Paseo+de+Maleta+%28Suitcase+Carry%29+tecnica+correcta',
+        cues: ['Caminá completamente derecho sin dejarte vencer hacia un lado.'],
+        mistakes: ['Inclinar el tronco hacia el lado del peso.'],
+        breathing: 'Respiración controlada y abdomen firme.'
+      },
+      {
+        id: 'press-frances-barra',
+        name: 'Press Francés con Barra Z',
+        muscle: 'Tríceps',
+        equipment: 'Barra Z + Banco',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-12',
+        defaultRest: 75,
+        defaultWeight: 25,
+        animType: 'triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Franc%C3%A9s+con+Barra+Z+tecnica+correcta',
+        cues: ['Codos apuntando al techo y bajada lenta hacia la frente.'],
+        mistakes: ['Abrir demasiado los codos hacia los costados.'],
+        breathing: 'Inhalá al bajar, exhalá al extender.'
+      },
+      {
+        id: 'fondos-banca-triceps',
+        name: 'Fondos en Banco para Tríceps',
+        muscle: 'Tríceps',
+        equipment: 'Banco plano',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'dips',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Fondos+en+Banco+para+Tr%C3%ADceps+tecnica+correcta',
+        cues: ['Espalda pegada al borde del banco y codos hacia atrás.'],
+        mistakes: ['Bajar demasiado estresando el hombro.'],
+        breathing: 'Inhalá al bajar, exhalá al subir.'
+      },
+      {
+        id: 'extension-cuerda-polea',
+        name: 'Extensión de Tríceps con Cuerda',
+        muscle: 'Tríceps',
+        equipment: 'Polea + Cuerda',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 20,
+        animType: 'triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Extensi%C3%B3n+de+Tr%C3%ADceps+con+Cuerda+tecnica+correcta',
+        cues: ['Abrí la cuerda al final y apretá 1 segundo abajo.'],
+        mistakes: ['Mover los codos adelante y atrás.'],
+        breathing: 'Exhalá al extender abajo.'
+      },
+      {
+        id: 'extension-sobre-cabeza-mancuerna',
+        name: 'Extensión sobre la Cabeza con Mancuerna',
+        muscle: 'Tríceps',
+        equipment: 'Mancuerna',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 60,
+        defaultWeight: 22,
+        animType: 'triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Extensi%C3%B3n+sobre+la+Cabeza+con+Mancuerna+tecnica+correcta',
+        cues: ['Codos cerrados junto a la cabeza y estiramiento profundo atrás.'],
+        mistakes: ['Arquear excesivamente la zona lumbar.'],
+        breathing: 'Inhalá al bajar, exhalá al extender.'
+      },
+      {
+        id: 'press-banca-agarre-cerrado',
+        name: 'Press de Banca Agarre Cerrado',
+        muscle: 'Tríceps',
+        equipment: 'Barra olímpica',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-10',
+        defaultRest: 90,
+        defaultWeight: 50,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+de+Banca+Agarre+Cerrado+tecnica+correcta',
+        cues: ['Manos al ancho de hombros y codos pegados al torso.'],
+        mistakes: ['Abrir los codos como en press de pecho.'],
+        breathing: 'Inhalá al bajar, exhalá al empujar.'
+      },
+      {
+        id: 'patada-triceps-mancuerna',
+        name: 'Patada de Tríceps con Mancuerna',
+        muscle: 'Tríceps',
+        equipment: 'Mancuerna',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15/brazo',
+        defaultRest: 45,
+        defaultWeight: 8,
+        animType: 'triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Patada+de+Tr%C3%ADceps+con+Mancuerna+tecnica+correcta',
+        cues: ['Codo fijo arriba y extensión completa atrás.'],
+        mistakes: ['Balancear el brazo usando impulso.'],
+        breathing: 'Exhalá al estirar el codo.'
+      },
+      {
+        id: 'extension-overhead-polea',
+        name: 'Extensión Overhead en Polea Baja',
+        muscle: 'Tríceps',
+        equipment: 'Polea + Cuerda',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 18,
+        animType: 'triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Extensi%C3%B3n+Overhead+en+Polea+Baja+tecnica+correcta',
+        cues: ['Paso adelante y tensión continua en la cabeza larga.'],
+        mistakes: ['Dejar que el peso te tire hacia atrás.'],
+        breathing: 'Exhalá al extender al frente.'
+      },
+      {
+        id: 'fondos-maquina-triceps',
+        name: 'Fondos en Máquina de Tríceps',
+        muscle: 'Tríceps',
+        equipment: 'Máquina dips',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 60,
+        defaultWeight: 45,
+        animType: 'dips',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Fondos+en+M%C3%A1quina+de+Tr%C3%ADceps+tecnica+correcta',
+        cues: ['Torso recto para cargar principalmente el tríceps.'],
+        mistakes: ['Inclinar mucho el cuerpo hacia adelante.'],
+        breathing: 'Inhalá al subir, exhalá al empujar.'
+      },
+      {
+        id: 'jm-press',
+        name: 'JM Press en Multipower o Barra',
+        muscle: 'Tríceps',
+        equipment: 'Barra / Smith',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '8-10',
+        defaultRest: 90,
+        defaultWeight: 40,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=JM+Press+en+Multipower+o+Barra+tecnica+correcta',
+        cues: ['Híbrido controlado entre press cerrado y press francés.'],
+        mistakes: ['Bajar demasiado rápido sin control.'],
+        breathing: 'Inhalá al descender, exhalá al subir.'
+      },
+      {
+        id: 'press-hombros-mancuernas',
+        name: 'Press de Hombros con Mancuernas',
+        muscle: 'Hombros',
+        equipment: 'Mancuernas + Banco',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '8-12',
+        defaultRest: 75,
+        defaultWeight: 28,
+        animType: 'ohp',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+de+Hombros+con+Mancuernas+tecnica+correcta',
+        cues: ['Codos ligeramente adelantados y espalda apoyada firme.'],
+        mistakes: ['Chocar las mancuernas arriba perdiendo tensión.'],
+        breathing: 'Inhalá al bajar, exhalá al empujar.'
+      },
+      {
+        id: 'elevaciones-frontales',
+        name: 'Elevaciones Frontales con Mancuernas',
+        muscle: 'Hombros',
+        equipment: 'Mancuernas',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 10,
+        animType: 'lateral',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Elevaciones+Frontales+con+Mancuernas+tecnica+correcta',
+        cues: ['Subí hasta la altura de los hombros sin balancearte.'],
+        mistakes: ['Impulsarte con la espalda baja.'],
+        breathing: 'Exhalá al elevar.'
+      },
+      {
+        id: 'pajaros-posterior',
+        name: 'Pájaros para Deltoides Posterior',
+        muscle: 'Hombros',
+        equipment: 'Mancuernas / Banco',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 8,
+        animType: 'fly',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=P%C3%A1jaros+para+Deltoides+Posterior+tecnica+correcta',
+        cues: ['Torso inclinado y apertura controlada con codos semiflexionados.'],
+        mistakes: ['Juntar demasiado rápido las escápulas.'],
+        breathing: 'Exhalá al abrir los brazos.'
+      },
+      {
+        id: 'face-pull',
+        name: 'Face Pull en Polea Alta',
+        muscle: 'Hombros',
+        equipment: 'Polea + Cuerda',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 18,
+        animType: 'row',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Face+Pull+en+Polea+Alta+tecnica+correcta',
+        cues: ['Llevá la cuerda hacia la frente rotando los pulgares atrás.'],
+        mistakes: ['Tirar hacia el cuello con los trapecios.'],
+        breathing: 'Exhalá al acercar la cuerda.'
+      },
+      {
+        id: 'arnold-press',
+        name: 'Press Arnold con Mancuernas',
+        muscle: 'Hombros',
+        equipment: 'Mancuernas',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 20,
+        animType: 'ohp',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Arnold+con+Mancuernas+tecnica+correcta',
+        cues: ['Rotación fluida desde palmas hacia vos a palmas al frente.'],
+        mistakes: ['Apurar el giro sin control arriba.'],
+        breathing: 'Exhalá al subir y rotar.'
+      },
+      {
+        id: 'elevacion-lateral-polea',
+        name: 'Elevación Lateral en Polea Baja',
+        muscle: 'Hombros',
+        equipment: 'Polea baja',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '12-15/lado',
+        defaultRest: 45,
+        defaultWeight: 7,
+        animType: 'lateral',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Elevaci%C3%B3n+Lateral+en+Polea+Baja+tecnica+correcta',
+        cues: ['Tensión constante desde el inicio del movimiento.'],
+        mistakes: ['Subir más arriba de la línea del hombro encogiendo.'],
+        breathing: 'Exhalá al elevar el brazo.'
+      },
+      {
+        id: 'remo-al-menton',
+        name: 'Remo al Mentón Agarre Ancho',
+        muscle: 'Hombros',
+        equipment: 'Barra / Polea',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 60,
+        defaultWeight: 25,
+        animType: 'row',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Remo+al+Ment%C3%B3n+Agarre+Ancho+tecnica+correcta',
+        cues: ['Subí guiando con los codos hasta la altura del pecho alto.'],
+        mistakes: ['Cerrar demasiado el agarre si molesta el hombro.'],
+        breathing: 'Exhalá al subir la barra.'
+      },
+      {
+        id: 'press-maquina-hombros',
+        name: 'Press de Hombros en Máquina',
+        muscle: 'Hombros',
+        equipment: 'Máquina de hombros',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 40,
+        animType: 'ohp',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+de+Hombros+en+M%C3%A1quina+tecnica+correcta',
+        cues: ['Ajustá el asiento para que los agarres queden a nivel de orejas.'],
+        mistakes: ['Bloquear brusco arriba.'],
+        breathing: 'Exhalá al empujar.'
+      },
+      {
+        id: 'curl-mancuernas-alternado',
+        name: 'Curl Alternado con Mancuernas',
+        muscle: 'Bíceps',
+        equipment: 'Mancuernas',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10-12/brazo',
+        defaultRest: 60,
+        defaultWeight: 12,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+Alternado+con+Mancuernas+tecnica+correcta',
+        cues: ['Supiná la muñeca mientras subís sin mover el hombro.'],
+        mistakes: ['Balancear el torso para ayudar.'],
+        breathing: 'Exhalá al subir la mancuerna.'
+      },
+      {
+        id: 'curl-martillo',
+        name: 'Curl Martillo con Mancuernas',
+        muscle: 'Bíceps',
+        equipment: 'Mancuernas',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10-12/brazo',
+        defaultRest: 60,
+        defaultWeight: 14,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+Martillo+con+Mancuernas+tecnica+correcta',
+        cues: ['Palmas enfrentadas durante todo el recorrido.'],
+        mistakes: ['Abrir los codos hacia afuera.'],
+        breathing: 'Exhalá en la subida.'
+      },
+      {
+        id: 'curl-predicador',
+        name: 'Curl en Banco Scott (Predicador)',
+        muscle: 'Bíceps',
+        equipment: 'Barra Z + Banco Scott',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 60,
+        defaultWeight: 22,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+en+Banco+Scott+%28Predicador%29+tecnica+correcta',
+        cues: ['Axilas firmes en el apoyo y bajada lenta controlada.'],
+        mistakes: ['Dejar caer el peso abajo.'],
+        breathing: 'Exhalá al flexionar los codos.'
+      },
+      {
+        id: 'curl-inclinado-mancuernas',
+        name: 'Curl en Banco Inclinado',
+        muscle: 'Bíceps',
+        equipment: 'Mancuernas + Banco 45°',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 60,
+        defaultWeight: 10,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+en+Banco+Inclinado+tecnica+correcta',
+        cues: ['Brazos perpendiculares al suelo logrando estiramiento máximo.'],
+        mistakes: ['Adelantar los codos al subir.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'curl-polea-baja',
+        name: 'Curl de Bíceps en Polea Baja',
+        muscle: 'Bíceps',
+        equipment: 'Polea + Barra recta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 25,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+de+B%C3%ADceps+en+Polea+Baja+tecnica+correcta',
+        cues: ['Tensión continua tanto en la subida como en la bajada.'],
+        mistakes: ['Tirar hacia atrás con la espalda.'],
+        breathing: 'Exhalá al acercar la barra.'
+      },
+      {
+        id: 'curl-concentrado',
+        name: 'Curl Concentrado con Mancuerna',
+        muscle: 'Bíceps',
+        equipment: 'Mancuerna',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12/brazo',
+        defaultRest: 45,
+        defaultWeight: 10,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+Concentrado+con+Mancuerna+tecnica+correcta',
+        cues: ['Codo apoyado en la cara interna del muslo.'],
+        mistakes: ['Despegar el brazo del muslo.'],
+        breathing: 'Exhalá en la contracción.'
+      },
+      {
+        id: 'curl-barra-z',
+        name: 'Curl de Bíceps con Barra Z',
+        muscle: 'Bíceps',
+        equipment: 'Barra Z',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '8-12',
+        defaultRest: 60,
+        defaultWeight: 28,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+de+B%C3%ADceps+con+Barra+Z+tecnica+correcta',
+        cues: ['Agarre cómodo para muñecas, codos pegados al cuerpo.'],
+        mistakes: ['Usar impulso lumbar en las últimas repeticiones.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'curl-bayesiano',
+        name: 'Curl Bayesiano en Polea',
+        muscle: 'Bíceps',
+        equipment: 'Polea baja',
+        difficulty: 'Avanzado',
+        defaultSets: 3,
+        defaultReps: '10-12/brazo',
+        defaultRest: 60,
+        defaultWeight: 10,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+Bayesiano+en+Polea+tecnica+correcta',
+        cues: ['De espaldas a la polea manteniendo el codo detrás del torso.'],
+        mistakes: ['Dejar que el codo se vaya al frente.'],
+        breathing: 'Exhalá al flexionar.'
+      },
+      {
+        id: 'curl-arana',
+        name: 'Curl Araña en Banco Inclinado',
+        muscle: 'Bíceps',
+        equipment: 'Mancuernas / Barra Z',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '12',
+        defaultRest: 60,
+        defaultWeight: 16,
+        animType: 'curl',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Curl+Ara%C3%B1a+en+Banco+Inclinado+tecnica+correcta',
+        cues: ['Pecho apoyado en el banco y máxima contracción arriba.'],
+        mistakes: ['Mover los hombros del respaldo.'],
+        breathing: 'Exhalá arriba con pausa de 1s.'
+      },
+      {
+        id: 'remo-polea-baja',
+        name: 'Remo Sentado en Polea Baja (Gironda)',
+        muscle: 'Espalda',
+        equipment: 'Polea + Agarre V',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 45,
+        animType: 'row',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Remo+Sentado+en+Polea+Baja+%28Gironda%29+tecnica+correcta',
+        cues: ['Pecho alto y apretá las escápulas al llevar el agarre al ombligo.'],
+        mistakes: ['Mecer excesivamente la espalda atrás.'],
+        breathing: 'Exhalá al tirar.'
+      },
+      {
+        id: 'remo-t-bar',
+        name: 'Remo en Barra T (T-Bar Row)',
+        muscle: 'Espalda',
+        equipment: 'Barra T / Landmine',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-10',
+        defaultRest: 90,
+        defaultWeight: 50,
+        animType: 'row',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Remo+en+Barra+T+%28T-Bar+Row%29+tecnica+correcta',
+        cues: ['Columna neutra y tirón limpio con los codos pegados.'],
+        mistakes: ['Pararse demasiado vertical acortando el recorrido.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'pulldown-agarre-neutro',
+        name: 'Jalón al Pecho Agarre Neutro',
+        muscle: 'Espalda',
+        equipment: 'Polea + Triángulo',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 45,
+        animType: 'pulldown',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Jal%C3%B3n+al+Pecho+Agarre+Neutro+tecnica+correcta',
+        cues: ['Llevá el pecho al encuentro del agarre bajando los hombros.'],
+        mistakes: ['Tirar hacia atrás sin bajar escápulas.'],
+        breathing: 'Exhalá al bajar.'
+      },
+      {
+        id: 'pullover-polea-alta',
+        name: 'Pullover en Polea Alta con Cuerda',
+        muscle: 'Espalda',
+        equipment: 'Polea alta',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 22,
+        animType: 'pulldown',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Pullover+en+Polea+Alta+con+Cuerda+tecnica+correcta',
+        cues: ['Brazos casi extendidos sintiendo trabajar solo el dorsal.'],
+        mistakes: ['Flexionar los codos convirtiéndolo en tríceps.'],
+        breathing: 'Exhalá al llevar hacia los muslos.'
+      },
+      {
+        id: 'remo-chest-supported',
+        name: 'Remo con Pecho Apoyado en Banco',
+        muscle: 'Espalda',
+        equipment: 'Mancuernas + Banco',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '10-12',
+        defaultRest: 75,
+        defaultWeight: 22,
+        animType: 'row',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Remo+con+Pecho+Apoyado+en+Banco+tecnica+correcta',
+        cues: ['Pecho firme contra el banco para aislar la espalda sin trampas.'],
+        mistakes: ['Despegar el pecho en cada repetición.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'dominadas-supinas',
+        name: 'Dominadas Supinas (Chin-Ups)',
+        muscle: 'Espalda',
+        equipment: 'Barra de dominadas',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '6-10',
+        defaultRest: 120,
+        defaultWeight: 0,
+        animType: 'pullup',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Dominadas+Supinas+%28Chin-Ups%29+tecnica+correcta',
+        cues: ['Palmas hacia vos, pecho a la barra y bajada controlada.'],
+        mistakes: ['Patear con las piernas para subir.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'hiperextensiones-espalda',
+        name: 'Hiperextensiones Lumbares',
+        muscle: 'Espalda',
+        equipment: 'Banco romano',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 10,
+        animType: 'deadlift',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Hiperextensiones+Lumbares+tecnica+correcta',
+        cues: ['Subí hasta alinear cuerpo y cadera sin hiperextender.'],
+        mistakes: ['Doblar el cuello o arquearte de más.'],
+        breathing: 'Exhalá al subir.'
+      },
+      {
+        id: 'press-inclinado-barra',
+        name: 'Press Inclinado con Barra',
+        muscle: 'Pecho',
+        equipment: 'Barra + Banco 30°',
+        difficulty: 'Intermedio',
+        defaultSets: 4,
+        defaultReps: '8-10',
+        defaultRest: 90,
+        defaultWeight: 50,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Inclinado+con+Barra+tecnica+correcta',
+        cues: ['Bajá la barra controlada a la parte alta del pecho.'],
+        mistakes: ['Rebotar la barra o usar demasiada inclinación.'],
+        breathing: 'Inhalá al bajar, exhalá al empujar.'
+      },
+      {
+        id: 'press-inclinado-mancuernas',
+        name: 'Press Inclinado con Mancuernas',
+        muscle: 'Pecho',
+        equipment: 'Mancuernas + Banco 30°',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '8-12',
+        defaultRest: 75,
+        defaultWeight: 36,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Inclinado+con+Mancuernas+tecnica+correcta',
+        cues: ['Escápulas retraídas y recorrido completo.'],
+        mistakes: ['Abrir demasiado los codos hacia las orejas.'],
+        breathing: 'Inhalá al descender, exhalá al subir.'
+      },
+      {
+        id: 'press-banca-mancuernas',
+        name: 'Press de Banca Plano con Mancuernas',
+        muscle: 'Pecho',
+        equipment: 'Mancuernas + Banco',
+        difficulty: 'Principiante',
+        defaultSets: 4,
+        defaultReps: '8-12',
+        defaultRest: 75,
+        defaultWeight: 40,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+de+Banca+Plano+con+Mancuernas+tecnica+correcta',
+        cues: ['Pies firmes en el piso y control total en el estiramiento.'],
+        mistakes: ['Chocar las mancuernas con violencia arriba.'],
+        breathing: 'Inhalá abajo, exhalá al empujar.'
+      },
+      {
+        id: 'cruce-poleas',
+        name: 'Cruce de Poleas (Cable Crossover)',
+        muscle: 'Pecho',
+        equipment: 'Doble polea',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 15,
+        animType: 'fly',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Cruce+de+Poleas+%28Cable+Crossover%29+tecnica+correcta',
+        cues: ['Codos semiflexionados y pausa de 1 segundo al juntar al frente.'],
+        mistakes: ['Usar todo el peso del cuerpo para cerrar.'],
+        breathing: 'Exhalá al cruzar las manos.'
+      },
+      {
+        id: 'pec-deck',
+        name: 'Aperturas en Máquina (Pec Deck)',
+        muscle: 'Pecho',
+        equipment: 'Máquina Pec Deck',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-15',
+        defaultRest: 60,
+        defaultWeight: 35,
+        animType: 'fly',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Aperturas+en+M%C3%A1quina+%28Pec+Deck%29+tecnica+correcta',
+        cues: ['Espalda pegada al respaldo y cierre lento sintiendo el pecho.'],
+        mistakes: ['Encoger los hombros al frente.'],
+        breathing: 'Exhalá al cerrar.'
+      },
+      {
+        id: 'press-declinado-barra',
+        name: 'Press Declinado con Barra',
+        muscle: 'Pecho',
+        equipment: 'Barra + Banco declinado',
+        difficulty: 'Intermedio',
+        defaultSets: 3,
+        defaultReps: '8-10',
+        defaultRest: 90,
+        defaultWeight: 55,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Press+Declinado+con+Barra+tecnica+correcta',
+        cues: ['Bajá hacia el pecho inferior con muñecas firmes.'],
+        mistakes: ['Perder tensión escapular en el empuje.'],
+        breathing: 'Inhalá al bajar, exhalá al subir.'
+      },
+      {
+        id: 'flexiones-lastre',
+        name: 'Flexiones de Brazos con Control',
+        muscle: 'Pecho',
+        equipment: 'Peso corporal / Disco',
+        difficulty: 'Principiante',
+        defaultSets: 3,
+        defaultReps: '12-20',
+        defaultRest: 60,
+        defaultWeight: 0,
+        animType: 'bench',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=Flexiones+de+Brazos+con+Control+tecnica+correcta',
+        cues: ['Cuerpo recto como tabla y pecho cerca del suelo.'],
+        mistakes: ['Dejar caer la cadera o abrir codos a 90°.'],
+        breathing: 'Inhalá al bajar, exhalá al empujar.'
       }
     ];
 
@@ -2556,12 +4200,99 @@
       lastTime: 0
     };
 
+    function getSavedYoutubeMap() {
+      try {
+        const raw = localStorage.getItem('ironflow_youtube_map_v1');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveYoutubeUrlForExercise(exId, url) {
+      try {
+        const map = getSavedYoutubeMap();
+        if (url) map[exId] = url; else delete map[exId];
+        localStorage.setItem('ironflow_youtube_map_v1', JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function extractYoutubeId(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    const CATEGORY_IMAGES = {};
+
+    function renderModalVideoSource(ex) {
+      const imgEl = document.getElementById('anatomicalPreviewImg');
+      const iframeEl = document.getElementById('youtubeEmbedFrame');
+      const videoEl = document.getElementById('customExerciseVideo');
+      const emptyEl = document.getElementById('youtubeEmptyState');
+      const canvasEl = document.getElementById('exerciseCanvas');
+      const controlsWrap = document.getElementById('canvasControlsWrap');
+      const phaseBadge = document.getElementById('videoPhaseLabel').parentElement;
+      const repBadge = document.getElementById('videoRepLabel').parentElement;
+
+      const ytMap = getSavedYoutubeMap();
+      const savedUrl = ytMap[ex.id] || ex.youtubeUrl || '';
+      const ytId = extractYoutubeId(savedUrl);
+
+      const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent('como hacer ' + ex.name + ' tecnica correcta')}`;
+      const safeCustomYt = sanitizeUrl(savedUrl);
+      document.getElementById('btnYoutubeSearch').href = ytId ? `https://www.youtube.com/watch?v=${ytId}` : (safeCustomYt || searchUrl);
+      const emptySearchBtn = document.getElementById('btnEmptyYoutubeSearch');
+      if (emptySearchBtn) emptySearchBtn.href = searchUrl;
+
+      const urlInput = document.getElementById('modalYoutubeUrlInput');
+      if (urlInput) urlInput.value = ytId ? `https://www.youtube.com/watch?v=${ytId}` : '';
+
+      // Reset all layers
+      const anatWrap = document.getElementById('anatomicalPreviewWrap');
+      const anatMuscleLbl = document.getElementById('anatomicalMuscleLabel');
+      const anatExLbl = document.getElementById('anatomicalExerciseLabel');
+      
+      
+      iframeEl.classList.add('hidden');
+      iframeEl.src = '';
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.classList.add('hidden');
+      emptyEl.classList.add('hidden');
+      canvasEl.classList.add('hidden');
+      phaseBadge.classList.add('hidden');
+      repBadge.classList.add('hidden');
+      if (controlsWrap) controlsWrap.classList.add('hidden');
+      cancelAnimationFrame(animState.rafId);
+      animState.rafId = null;
+
+      if (ex.customVideoUrl) {
+        videoEl.src = ex.customVideoUrl;
+        videoEl.classList.remove('hidden');
+        videoEl.play().catch(() => {});
+      } else if (ytId) {
+        const isHttpOrigin = /^https?:\/\//i.test(window.location.origin || '');
+        const originParam = isHttpOrigin ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
+        iframeEl.src = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1&enablejsapi=1${originParam}`;
+        iframeEl.classList.remove('hidden');
+      } else {
+        canvasEl.classList.remove('hidden');
+        phaseBadge.classList.remove('hidden');
+        repBadge.classList.remove('hidden');
+        if (controlsWrap) controlsWrap.classList.remove('hidden');
+        animState.playing = true;
+        updatePlayPauseIcon();
+        startAnimLoop();
+      }
+    }
+
     function openVideoModal(exerciseId) {
       const ex = getExercise(exerciseId);
       if (!ex) return;
 
       animState.exercise = ex;
-      animState.playing = true;
+      animState.playing = false;
       animState.progress = 0;
       animState.rep = 1;
       animState.lastTime = performance.now();
@@ -2578,38 +4309,20 @@
       document.getElementById('modalCues').innerHTML = ex.cues.map(c => `<li class="flex items-start gap-2"><span class="text-lime-400 font-bold">•</span><span>${escapeHTML(c)}</span></li>`).join('');
       document.getElementById('modalMistakes').innerHTML = ex.mistakes.map(m => `<li class="flex items-start gap-2"><span class="text-rose-400 font-bold">•</span><span>${escapeHTML(m)}</span></li>`).join('');
 
-      const safeCustomYt = sanitizeUrl(ex.youtubeUrl);
-      document.getElementById('btnYoutubeSearch').href = safeCustomYt
-        ? safeCustomYt
-        : `https://www.youtube.com/results?search_query=${encodeURIComponent('como hacer ' + ex.name + ' tecnica correcta')}`;
-
-      const canvasEl = document.getElementById('exerciseCanvas');
-      const videoEl = document.getElementById('customExerciseVideo');
-      const phaseBadge = document.getElementById('videoPhaseLabel').parentElement;
-      const repBadge = document.getElementById('videoRepLabel').parentElement;
-
-      if (ex.customVideoUrl) {
-        canvasEl.classList.add('hidden');
-        phaseBadge.classList.add('hidden');
-        repBadge.classList.add('hidden');
-        videoEl.src = ex.customVideoUrl;
-        videoEl.classList.remove('hidden');
-        videoEl.play().catch(() => {});
-      } else {
-        videoEl.pause();
-        videoEl.removeAttribute('src');
-        videoEl.classList.add('hidden');
-        canvasEl.classList.remove('hidden');
-        phaseBadge.classList.remove('hidden');
-        repBadge.classList.remove('hidden');
+      const assignBar = document.getElementById('modalYoutubeAssignBar');
+      const toggleYtBtn = document.getElementById('btnToggleYoutubeAssign');
+      if (assignBar) assignBar.classList.add('hidden');
+      if (toggleYtBtn) {
+        if (state.userRole === 'coach') toggleYtBtn.classList.remove('hidden');
+        else toggleYtBtn.classList.add('hidden');
       }
+
+      renderModalVideoSource(ex);
 
       const modal = document.getElementById('videoModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      updatePlayPauseIcon();
-      if (!ex.customVideoUrl) startAnimLoop();
       refreshIcons();
     }
 
@@ -2617,6 +4330,8 @@
       const modal = document.getElementById('videoModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      const iframeEl = document.getElementById('youtubeEmbedFrame');
+      if (iframeEl) iframeEl.src = '';
       const videoEl = document.getElementById('customExerciseVideo');
       if (videoEl) videoEl.pause();
       cancelAnimationFrame(animState.rafId);
@@ -2654,32 +4369,101 @@
 
     function drawLimb(ctx, x1, y1, x2, y2, color = '#e4e4e7', width = 10) {
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const isAccent = (color === '#a3e635' || color === '#22d3ee' || color === '#f43f5e' || color === '#facc15' || color === '#a855f7');
+
+      // Dark outer contour for depth & crisp separation
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = width + 4.5;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
+
+      // Soft neon halo on active muscle limbs
+      if (isAccent) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+      }
+
+      // Main limb stroke with subtle metallic/neon depth
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Crisp specular core highlight line
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = isAccent ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = Math.max(1.5, width * 0.24);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
       ctx.restore();
     }
 
     function drawJoint(ctx, x, y, r = 6, color = '#a3e635') {
       ctx.save();
+      // Subtle radial glow halo
+      const halo = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.2);
+      halo.addColorStop(0, color === '#22d3ee' ? 'rgba(34,211,238,0.45)' : 'rgba(163,230,53,0.45)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp outer dark ring
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(x, y, r + 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bright colored articulation dot
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny inner specular dot
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.25, y - r * 0.25, Math.max(1.2, r * 0.28), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
     function drawBarbell(ctx, x1, y1, x2, y2) {
-      drawLimb(ctx, x1, y1, x2, y2, '#94a3b8', 5);
-      // Plates
-      ctx.fillStyle = '#22d3ee';
-      ctx.fillRect(x1 - 4, y1 - 16, 8, 32);
-      ctx.fillRect(x2 - 4, y2 - 16, 8, 32);
+      // Steel shaft
+      drawLimb(ctx, x1, y1, x2, y2, '#cbd5e1', 5.5);
+      // Upgraded beveled plates with neon trim
+      [[x1, y1], [x2, y2]].forEach(([px, py]) => {
+        ctx.save();
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 10;
+        // Outer big plate
+        ctx.fillStyle = '#18181b';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(px - 6, py - 20, 12, 40, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Inner accent bar
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#a3e635';
+        ctx.fillRect(px - 2, py - 12, 4, 24);
+        ctx.restore();
+      });
     }
+
+
 
     function drawExerciseFrame(ex, p) {
       const canvas = document.getElementById('exerciseCanvas');
@@ -2690,26 +4474,66 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Studio Grid Floor
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, '#09090b');
-      grad.addColorStop(1, '#18181b');
+      // Upgraded radial studio spotlight backdrop
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.44, 25, W * 0.5, H * 0.5, W * 0.62);
+      grad.addColorStop(0, '#181820');
+      grad.addColorStop(0.55, '#0d0d12');
+      grad.addColorStop(1, '#07070a');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      // Subtle architectural grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.038)';
       ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 40) {
+      for (let gx = 0; gx < W; gx += 45) {
         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
       }
-      for (let gy = 0; gy < H; gy += 40) {
+      for (let gy = 0; gy < H; gy += 45) {
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
       }
 
-      // Floor line
-      ctx.strokeStyle = 'rgba(163, 230, 53, 0.35)';
+      // Soft perspective floor reflection lines
+      ctx.strokeStyle = 'rgba(163,230,53,0.05)';
+      ctx.lineWidth = 1;
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + i * 70, 340);
+        ctx.lineTo(W * 0.5 + i * 135, H);
+        ctx.stroke();
+      }
+
+      // Floor glow halo
+      const floorGlow = ctx.createRadialGradient(W * 0.5, 340, 10, W * 0.5, 340, 220);
+      floorGlow.addColorStop(0, p < 0.5 ? 'rgba(34,211,238,0.16)' : 'rgba(163,230,53,0.22)');
+      floorGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = floorGlow;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, 340, 220, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp glowing horizon floor line
+      ctx.save();
+      ctx.strokeStyle = p < 0.5 ? 'rgba(34, 211, 238, 0.5)' : 'rgba(163, 230, 53, 0.6)';
+      ctx.shadowColor = p < 0.5 ? '#22d3ee' : '#a3e635';
+      ctx.shadowBlur = 10;
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(60, 340); ctx.lineTo(W - 60, 340); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(55, 340); ctx.lineTo(W - 55, 340); ctx.stroke();
+      ctx.restore();
+
+      // Subtle exercise tempo bar along the bottom edge
+      const barY = H - 6;
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillRect(0, barY, W, 6);
+      ctx.fillStyle = p < 0.5 ? '#22d3ee' : '#a3e635';
+      ctx.fillRect(0, barY, W * p, 6);
+
+      // Subtle studio label
+      ctx.save();
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${ex.name.toUpperCase()}  ·  ${ex.muscle.toUpperCase()}`, 22, H - 20);
+      ctx.restore();
 
       // Smooth oscillation 0 -> 1 -> 0
       const wave = 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
@@ -3251,6 +5075,42 @@
       });
 
       document.getElementById('btnCloseVideoModal').addEventListener('click', closeVideoModal);
+      const toggleYtBtn = document.getElementById('btnToggleYoutubeAssign');
+      if (toggleYtBtn) {
+        toggleYtBtn.addEventListener('click', () => {
+          document.getElementById('modalYoutubeAssignBar')?.classList.toggle('hidden');
+        });
+      }
+      const clearYtBtn = document.getElementById('btnClearModalYoutube');
+      if (clearYtBtn) {
+        clearYtBtn.addEventListener('click', () => {
+          const ex = animState.exercise;
+          if (!ex) return;
+          saveYoutubeUrlForExercise(ex.id, '');
+          const urlInput = document.getElementById('modalYoutubeUrlInput');
+          if (urlInput) urlInput.value = '';
+          renderModalVideoSource(ex);
+          showToast('Volviste a la silueta animada');
+        });
+      }
+      const saveYtBtn = document.getElementById('btnSaveModalYoutube');
+      if (saveYtBtn) {
+        saveYtBtn.addEventListener('click', () => {
+          const ex = animState.exercise;
+          if (!ex) return;
+          const raw = (document.getElementById('modalYoutubeUrlInput').value || '').trim();
+          const ytId = extractYoutubeId(raw);
+          if (!ytId) {
+            showToast('Pegá un link válido de YouTube (watch?v=..., youtu.be/... o /shorts/...).');
+            return;
+          }
+          const cleanUrl = `https://www.youtube.com/watch?v=${ytId}`;
+          ex.youtubeUrl = cleanUrl;
+          saveYoutubeUrlForExercise(ex.id, cleanUrl);
+          renderModalVideoSource(ex);
+          showToast(`Video real guardado para "${ex.name}"`);
+        });
+      }
       document.getElementById('videoModal').addEventListener('click', (e) => {
         if (e.target.id === 'videoModal') closeVideoModal();
       });
@@ -3997,16 +5857,57 @@
     // ==========================================
     // 9. COACH / PROFESOR ONLINE MODE
     // ==========================================
+    const CATEGORY_ORDER = ['Piernas', 'Glúteos', 'Core', 'Potencia', 'Pliometría', 'Aceleración', 'Unipodal', 'Unilateral', 'Tríceps', 'Hombros', 'Bíceps', 'Espalda', 'Pecho'];
+
+    function populateCoachCategories() {
+      const catEl = document.getElementById('coachCategorySelect');
+      if (!catEl) return;
+      const currentVal = catEl.value;
+      const found = new Set(EXERCISES.map(ex => ex.muscle).filter(Boolean));
+      const ordered = [
+        ...CATEGORY_ORDER.filter(c => found.has(c)),
+        ...[...found].filter(c => !CATEGORY_ORDER.includes(c)).sort()
+      ];
+      catEl.innerHTML = '<option value="">Categoría...</option>' +
+        ordered.map(cat => {
+          const count = EXERCISES.filter(ex => ex.muscle === cat).length;
+          return `<option value="${escapeHTML(cat)}">${escapeHTML(cat)} (${count})</option>`;
+        }).join('');
+      if (currentVal && ordered.includes(currentVal)) {
+        catEl.value = currentVal;
+      }
+    }
+
     function populateCoachSelect(query = '') {
+      populateCoachCategories();
+      const catEl = document.getElementById('coachCategorySelect');
       const selectEl = document.getElementById('coachExerciseSelect');
+      if (!selectEl) return;
+
       const q = (query || '').trim().toLowerCase();
-      const matches = EXERCISES.filter(ex =>
-        !q || ex.name.toLowerCase().includes(q) || ex.muscle.toLowerCase().includes(q) || ex.equipment.toLowerCase().includes(q)
-      );
+      const selectedCat = catEl ? catEl.value : '';
+
+      // Si no escribió búsqueda ni eligió categoría, mostrar primero las categorías
+      if (!q && !selectedCat) {
+        selectEl.disabled = true;
+        selectEl.innerHTML = '<option value="">Primero elegí una categoría</option>';
+        return;
+      }
+
+      const matches = EXERCISES.filter(ex => {
+        if (q) {
+          return ex.name.toLowerCase().includes(q) || ex.muscle.toLowerCase().includes(q) || (ex.equipment || '').toLowerCase().includes(q);
+        }
+        return ex.muscle === selectedCat;
+      });
+
+      selectEl.disabled = matches.length === 0;
       if (matches.length === 0) {
         selectEl.innerHTML = '<option value="">Sin coincidencias...</option>';
       } else {
-        selectEl.innerHTML = matches.map(ex => `<option value="${escapeHTML(ex.id)}">${escapeHTML(ex.name)} (${escapeHTML(ex.muscle)})</option>`).join('');
+        selectEl.innerHTML = matches.map(ex =>
+          `<option value="${escapeHTML(ex.id)}">${escapeHTML(ex.name)}${q ? ` (${escapeHTML(ex.muscle)})` : ''}</option>`
+        ).join('');
       }
     }
 
@@ -4213,6 +6114,8 @@
           }).then(() => {}).catch(() => {});
         }
         document.getElementById('coachSearchInput').value = '';
+        populateCoachCategories();
+        document.getElementById('coachCategorySelect').value = newEx.muscle;
         populateCoachSelect('');
         document.getElementById('coachExerciseSelect').value = newEx.id;
         e.target.reset();
@@ -4222,6 +6125,11 @@
 
       document.getElementById('btnSyncCloudNow').addEventListener('click', () => {
         syncAllStudentsToCloud();
+      });
+
+      document.getElementById('coachCategorySelect').addEventListener('change', () => {
+        document.getElementById('coachSearchInput').value = '';
+        populateCoachSelect('');
       });
 
       document.getElementById('coachSearchInput').addEventListener('input', (e) => {
