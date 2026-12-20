@@ -3168,6 +3168,7 @@
         }
         const pagoStatus = params.get('pago');
         if (pagoStatus === 'ok') {
+          window.__pendingPlanChange = null;
           const paidPlan = params.get('plan');
           if (paidPlan && COACH_PLANS[paidPlan]) state.coachPlan = paidPlan;
           state.userRole = 'coach';
@@ -3340,7 +3341,12 @@
 
       document.getElementById('btnCheckoutBack').addEventListener('click', () => {
         document.getElementById('viewCoachCheckout').classList.add('hidden');
-        document.getElementById('viewCoachAuth').classList.remove('hidden');
+        if (window.__pendingPlanChange && state.userRole === 'coach') {
+          window.__pendingPlanChange = null;
+          applyRoleUI();
+        } else {
+          document.getElementById('viewCoachAuth').classList.remove('hidden');
+        }
       });
 
       document.getElementById('coachPaymentForm').addEventListener('submit', async (e) => {
@@ -3351,7 +3357,7 @@
         const payText = document.getElementById('btnPayText');
         errEl.classList.add('hidden');
 
-        const targetPlan = (pending && pending.plan) ? pending.plan : (state.coachPlan || 'oro');
+        const targetPlan = (pending && pending.plan) ? pending.plan : (window.__pendingPlanChange || state.coachPlan || 'oro');
         const targetEmail = (pending && pending.email) ? pending.email : (state.userEmail || '');
         const targetName = (pending && pending.name) ? pending.name : (state.userName || 'Profesor');
 
@@ -3680,6 +3686,20 @@
       });
 
       document.getElementById('btnOpenPlansModal').addEventListener('click', () => {
+        document.querySelectorAll('.select-plan-btn').forEach(btn => {
+          const pKey = btn.dataset.selectPlan;
+          const pInfo = COACH_PLANS[pKey];
+          if (!pInfo) return;
+          if (pKey === state.coachPlan) {
+            btn.textContent = `Plan actual (${pInfo.name})`;
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+          } else {
+            btn.textContent = `Pagar y cambiar a ${pInfo.name} ($${pInfo.price} USD)`;
+            btn.disabled = false;
+            btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          }
+        });
         document.getElementById('plansModal').classList.remove('hidden');
         document.getElementById('plansModal').classList.add('flex');
       });
@@ -3690,18 +3710,28 @@
       document.querySelectorAll('.select-plan-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const newPlan = btn.dataset.selectPlan;
-          state.coachPlan = newPlan;
-          const coaches = getSavedCoaches();
-          const idx = coaches.findIndex(c => c.email === state.userEmail);
-          if (idx !== -1) {
-            coaches[idx].plan = newPlan;
-            saveCoaches(coaches);
-          }
-          saveState();
+          const planInfo = COACH_PLANS[newPlan];
+          if (!planInfo) return;
           document.getElementById('plansModal').classList.add('hidden');
           document.getElementById('plansModal').classList.remove('flex');
-          renderCoachMode();
-          showToast(`Plan actualizado a ${COACH_PLANS[newPlan].name} ($${COACH_PLANS[newPlan].price} USD)`);
+          if (newPlan === state.coachPlan) {
+            showToast(`Ya tenés activo el ${planInfo.name}.`);
+            return;
+          }
+          // Obligar pago real en Mercado Pago para cambiar de plan (Bronce / Plata / Oro)
+          window.__pendingCoachReg = null;
+          window.__pendingPlanChange = newPlan;
+          document.getElementById('checkoutPlanName').textContent = planInfo.name;
+          document.getElementById('checkoutPlanPrice').innerHTML = `$${planInfo.price} USD<span class="text-[10px] font-normal text-zinc-400">/mes</span>`;
+          document.getElementById('btnPayText').textContent = `Pagar ${planInfo.name} con Mercado Pago`;
+          document.getElementById('checkoutError').classList.add('hidden');
+          const payBtn = document.getElementById('btnPayMercadoPago');
+          if (payBtn) payBtn.disabled = false;
+          document.getElementById('viewCoach').classList.add('hidden');
+          document.getElementById('viewWorkout').classList.add('hidden');
+          document.getElementById('viewCoachCheckout').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          lucide.createIcons();
         });
       });
 
