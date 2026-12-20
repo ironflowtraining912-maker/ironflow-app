@@ -30,7 +30,7 @@
   </script>
   <style>
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #09090b;
@@ -49,33 +49,23 @@
 
     /* Glassmorphism panels (optimized for smooth 60fps rendering) */
     .glass {
-      background: rgba(20, 20, 24, 0.84);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 18, 22, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .glass-card {
-      background: linear-gradient(145deg, rgba(39, 39, 42, 0.62), rgba(20, 20, 24, 0.90));
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: linear-gradient(145deg, rgba(36, 36, 40, 0.78), rgba(18, 18, 22, 0.95));
       border: 1px solid rgba(255, 255, 255, 0.08);
-      will-change: transform;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.14s ease-out, border-color 0.14s ease-out;
     }
 
-    @media (max-width: 768px) {
-      .glass, .glass-card {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        background: rgba(20, 20, 24, 0.94);
-      }
-    }
+    
 
+    .glass-card { contain: layout style; }
     .glass-card:hover {
       transform: translateY(-2px);
       border-color: rgba(163, 230, 53, 0.45);
-      box-shadow: 0 10px 24px -10px rgba(163, 230, 53, 0.18);
+      box-shadow: none;
     }
 
     @keyframes fadeSlideUp {
@@ -84,11 +74,13 @@
     }
 
     .animate-in {
-      animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fadeSlideUp 0.16s ease-out both;
     }
 
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.4); }
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.02); opacity: 0.92; }
+    }
       50% { box-shadow: 0 0 22px 2px rgba(163, 230, 53, 0.25); }
     }
 
@@ -135,11 +127,11 @@
 
       <!-- Mode Switcher -->
       <div id="modeSwitcher" class="flex items-center bg-zinc-900/90 p-1 rounded-xl border border-white/10">
-        <button id="tabCoach" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-cyan-400 text-zinc-950 shadow">
+        <button id="tabCoach" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-cyan-400 text-zinc-950 shadow">
           <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
           <span>Modo Profesor</span>
         </button>
-        <button id="tabWorkout" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-zinc-400 hover:text-white">
+        <button id="tabWorkout" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white">
           <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
           <span>Modo Entreno</span>
         </button>
@@ -454,7 +446,7 @@
           <div class="relative w-12 h-12 flex items-center justify-center">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
               <circle cx="24" cy="24" r="20" stroke="#27272a" stroke-width="4" fill="none"></circle>
-              <circle id="timerRing" cx="24" cy="24" r="20" stroke="#a3e635" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="0" class="transition-all duration-300"></circle>
+              <circle id="timerRing" cx="24" cy="24" r="20" stroke="#a3e635" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="0" class="transition duration-300"></circle>
             </svg>
             <span id="timerDisplay" class="absolute text-xs font-black text-white">00:00</span>
           </div>
@@ -471,7 +463,7 @@
 
       <!-- Progress Bar -->
       <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-white/5">
-        <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-lime-400 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+        <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-lime-400 to-cyan-400 transition duration-500" style="width: 0%"></div>
       </div>
 
       <!-- Workout Exercises -->
@@ -727,7 +719,7 @@
   </main>
 
   <!-- VIDEO / ANIMATED TECHNIQUE MODAL -->
-  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/88">
     <div class="glass w-full max-w-3xl rounded-3xl overflow-hidden border border-white/15 shadow-2xl animate-in max-h-[92vh] flex flex-col">
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
@@ -765,11 +757,11 @@
             </div>
             <canvas id="exerciseCanvas" width="720" height="405" class="hidden w-full h-full block"></canvas>
             <!-- Top Overlay Badge (solo visible en modo animación opcional) -->
-            <div class="hidden absolute top-3 left-3 flex items-center gap-2 bg-zinc-900/85 backdrop-blur px-3 py-1.5 rounded-full border border-white/10">
+            <div class="hidden absolute top-3 left-3 flex items-center gap-2 bg-zinc-900/85 px-3 py-1.5 rounded-full border border-white/10">
               <span class="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span>
               <span id="videoPhaseLabel" class="text-xs font-bold text-white">Fase Excéntrica (Bajada)</span>
             </div>
-            <div class="hidden absolute top-3 right-3 bg-zinc-900/85 backdrop-blur px-3 py-1.5 rounded-full border border-white/10 text-xs font-bold text-cyan-300">
+            <div class="hidden absolute top-3 right-3 bg-zinc-900/85 px-3 py-1.5 rounded-full border border-white/10 text-xs font-bold text-cyan-300">
               <span id="videoRepLabel">Rep 1</span>
             </div>
           </div>
@@ -851,7 +843,7 @@
   </div>
 
   <!-- TEMPLATES MODAL -->
-  <div id="templatesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="templatesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
     <div class="glass w-full max-w-lg rounded-3xl p-6 border border-white/15 space-y-4 animate-in">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -881,7 +873,7 @@
   </div>
 
   <!-- EXPORT MODAL -->
-  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
     <div class="glass w-full max-w-lg rounded-3xl p-6 border border-white/15 space-y-4 animate-in">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -903,7 +895,7 @@
   </div>
 
   <!-- COACH PLANS MODAL -->
-  <div id="plansModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="plansModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
     <div class="glass w-full max-w-3xl rounded-3xl p-6 border border-white/15 space-y-5 animate-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -968,7 +960,7 @@
   </div>
 
   <!-- CREATOR APPROVALS MODAL -->
-  <div id="creatorApprovalsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="creatorApprovalsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
     <div class="glass w-full max-w-xl rounded-3xl p-6 border border-amber-400/30 space-y-4 animate-in max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-3">
         <div>
@@ -991,7 +983,7 @@
   </div>
 
   <!-- SECRET CREATOR UNLOCK MODAL -->
-  <div id="creatorUnlockModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="creatorUnlockModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
     <div class="glass w-full max-w-sm rounded-3xl p-6 border border-amber-400/30 space-y-4 animate-in">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-white flex items-center gap-2">
@@ -4033,9 +4025,9 @@
       const tWorkout = document.getElementById('tabWorkout');
       const tCoach = document.getElementById('tabCoach');
 
-      const activeCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-lime-400 text-zinc-950 shadow';
-      const activeCoachCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-cyan-400 text-zinc-950 shadow';
-      const inactiveCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-zinc-400 hover:text-white';
+      const activeCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-lime-400 text-zinc-950 shadow';
+      const activeCoachCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-cyan-400 text-zinc-950 shadow';
+      const inactiveCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white';
 
       vWorkout.classList.add('hidden');
       vCoach.classList.add('hidden');
@@ -4382,10 +4374,17 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      // Soft neon halo on active muscle limbs
+      // Fast zero-blur neon halo on active muscle limbs
       if (isAccent) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 14;
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width + 9;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Main limb stroke with subtle metallic/neon depth
@@ -4397,7 +4396,6 @@
       ctx.stroke();
 
       // Crisp specular core highlight line
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = isAccent ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.28)';
       ctx.lineWidth = Math.max(1.5, width * 0.24);
       ctx.beginPath();
@@ -4445,8 +4443,7 @@
       // Upgraded beveled plates with neon trim
       [[x1, y1], [x2, y2]].forEach(([px, py]) => {
         ctx.save();
-        ctx.shadowColor = '#22d3ee';
-        ctx.shadowBlur = 10;
+        // fast halo
         // Outer big plate
         ctx.fillStyle = '#18181b';
         ctx.strokeStyle = '#22d3ee';
@@ -4456,7 +4453,6 @@
         ctx.fill();
         ctx.stroke();
         // Inner accent bar
-        ctx.shadowBlur = 0;
         ctx.fillStyle = '#a3e635';
         ctx.fillRect(px - 2, py - 12, 4, 24);
         ctx.restore();
@@ -4514,8 +4510,7 @@
       // Crisp glowing horizon floor line
       ctx.save();
       ctx.strokeStyle = p < 0.5 ? 'rgba(34, 211, 238, 0.5)' : 'rgba(163, 230, 53, 0.6)';
-      ctx.shadowColor = p < 0.5 ? '#22d3ee' : '#a3e635';
-      ctx.shadowBlur = 10;
+      // fast horizon glow
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(55, 340); ctx.lineTo(W - 55, 340); ctx.stroke();
       ctx.restore();
