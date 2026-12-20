@@ -3421,7 +3421,10 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.init_point) {
-            throw new Error(data.error || 'No se pudo iniciar el checkout. Verificá MP_ACCESS_TOKEN en Vercel.');
+            const fallbackMsg = res.status === 404
+              ? 'No se encontró /api/create-payment (HTTP 404). Verificá que la carpeta api/ esté subida en GitHub.'
+              : `No se pudo iniciar el checkout (HTTP ${res.status}). Verificá MP_ACCESS_TOKEN y los logs de Vercel.`;
+            throw new Error(data.error || fallbackMsg);
           }
           window.location.href = data.init_point;
         } catch (err) {
