@@ -5284,31 +5284,57 @@
 
           if (!sbClient) initSupabase();
           let coachId = state.coachUid;
+          let lastAuthErr = '';
+
           if (sbClient && pending) {
+            // Intentar crear la cuenta en Supabase Auth; si ya existe, intentar iniciar sesión automáticamente
             let { data: authData, error: signUpErr } = await sbClient.auth.signUp({
               email: pending.email,
               password: pending.password
             });
-            if (signUpErr && (!authData || !authData.session)) {
+            if (signUpErr) {
+              lastAuthErr = signUpErr.message || '';
+            }
+            const needsSignIn = (!authData || !authData.session) && (
+              signUpErr ||
+              (authData && authData.user && Array.isArray(authData.user.identities) && authData.user.identities.length === 0)
+            );
+            if (needsSignIn) {
               const signInRes = await sbClient.auth.signInWithPassword({
                 email: pending.email,
                 password: pending.password
               });
               if (signInRes.data && signInRes.data.session) {
                 authData = signInRes.data;
+                lastAuthErr = '';
+              } else if (signInRes.error) {
+                lastAuthErr = signInRes.error.message || lastAuthErr;
               }
             }
             if (authData && authData.user) {
               coachId = authData.user.id;
               state.coachUid = coachId;
-              await cloudEnsureCoachRow(coachId, 'pending');
+              if (authData.session) {
+                await cloudEnsureCoachRow(coachId, 'pending');
+              }
             }
           }
+
           if (!coachId) {
             coachId = await ensureCoachSession();
           }
           if (!coachId) {
-            throw new Error('Primero iniciá sesión en tu cuenta de Profesor para vincular el pago.');
+            const lowerErr = (lastAuthErr || '').toLowerCase();
+            if (lowerErr.includes('rate limit')) {
+              throw new Error('Supabase alcanzó el límite temporal de emails. Desactivá "Confirm email" en Supabase Auth o esperá unos minutos.');
+            }
+            if (lowerErr.includes('invalid login') || lowerErr.includes('already registered') || lowerErr.includes('already exists')) {
+              throw new Error('Ese correo ya existe con otra contraseña. Tocá "Volver" e ingresá desde "Iniciar Sesión".');
+            }
+            if (lastAuthErr) {
+              throw new Error(`No se pudo crear la sesión en Supabase: ${lastAuthErr}`);
+            }
+            throw new Error('Tu sesión expiró. Tocá "Volver", iniciá sesión con tu correo y contraseña, y reintentá el pago.');
           }
 
           saveState();
