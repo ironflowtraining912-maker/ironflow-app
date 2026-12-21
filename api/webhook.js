@@ -53,7 +53,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: false, reason: 'invalid_external_reference' });
     }
 
-    // Actualizar el plan del profesor en Supabase con service_role
+    // Vencimiento automático a 30 días desde la aprobación del pago
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Actualizar el plan y vencimiento del profesor en Supabase con service_role
     const sbRes = await fetch(`${supabaseUrl}/rest/v1/coaches?id=eq.${encodeURIComponent(coachId)}`, {
       method: 'PATCH',
       headers: {
@@ -62,7 +65,10 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
-      body: JSON.stringify({ plan })
+      body: JSON.stringify({
+        plan,
+        plan_expires_at: expiresAt
+      })
     });
 
     if (!sbRes.ok) {
@@ -71,7 +77,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: false, reason: 'supabase_update_failed' });
     }
 
-    return res.status(200).json({ ok: true, updated: true, coachId, plan });
+    return res.status(200).json({ ok: true, updated: true, coachId, plan, plan_expires_at: expiresAt });
   } catch (err) {
     console.error('Webhook error:', err);
     return res.status(200).json({ ok: false, error: err.message });
