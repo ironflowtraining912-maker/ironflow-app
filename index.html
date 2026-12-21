@@ -5745,10 +5745,6 @@
         document.getElementById('templatesModal').classList.remove('hidden');
         document.getElementById('templatesModal').classList.add('flex');
       });
-      document.getElementById('btnCloseTemplates')?.addEventListener('click', () => {
-        document.getElementById('templatesModal').classList.add('hidden');
-        document.getElementById('templatesModal').classList.remove('flex');
-      });
 
       document.getElementById('btnExport').addEventListener('click', openExportModal);
       document.getElementById('btnCloseExport').addEventListener('click', () => {
@@ -6125,9 +6121,11 @@
           state.userEmail = email;
           window.__pendingCoachReg = null;
           window.__pendingPlanChange = planToPay;
-          const pInfo = COACH_PLANS[planToPay];
-          document.getElementById('checkoutPlanTitle').textContent = `Plan ${pInfo.label}`;
-          document.getElementById('checkoutPlanPrice').textContent = formatARS(pInfo.priceARS);
+          const pInfo = COACH_PLANS[planToPay] || COACH_PLANS.bronce;
+          const ckNameEl = document.getElementById('checkoutPlanName');
+          const ckPriceEl = document.getElementById('checkoutPlanPrice');
+          if (ckNameEl) ckNameEl.textContent = pInfo.name;
+          if (ckPriceEl) ckPriceEl.innerHTML = `${formatARS(pInfo.price)}<span class="text-[10px] font-normal text-zinc-400">/mes</span>`;
           const ckErr = document.getElementById('checkoutError');
           if (ckErr) {
             ckErr.textContent = 'Tu cuenta todavía no tiene un pago confirmado. Completá el pago en Mercado Pago para activar tu plan.';
@@ -6595,7 +6593,7 @@
             { name: 'Día 3 · Full Body C', items: [
               { exerciseId: 'prensa-piernas', sets: 3, reps: '12', rest: 75, weight: 80 },
               { exerciseId: 'zancadas-bulgaras', sets: 3, reps: '10', rest: 75, weight: 10 },
-              { exerciseId: 'plancha', sets: 3, reps: '45s', rest: 60, weight: 0 }
+              { exerciseId: 'plancha-abdominal', sets: 3, reps: '45s', rest: 60, weight: 0 }
             ]}
           ]
         },
@@ -6616,7 +6614,7 @@
               { exerciseId: 'gemelos-de-pie', sets: 3, reps: '15', rest: 60, weight: 30 }
             ]},
             { name: 'Día 3 · Torso Hipertrofia', items: [
-              { exerciseId: 'press-inclinado', sets: 3, reps: '10-12', rest: 75, weight: 20 },
+              { exerciseId: 'press-inclinado-mancuernas', sets: 3, reps: '10-12', rest: 75, weight: 20 },
               { exerciseId: 'jalon-pecho', sets: 3, reps: '10-12', rest: 75, weight: 45 },
               { exerciseId: 'curl-biceps', sets: 3, reps: '12', rest: 60, weight: 12 },
               { exerciseId: 'extension-triceps', sets: 3, reps: '12', rest: 60, weight: 20 }
@@ -6978,6 +6976,11 @@
 
       const student = getActiveStudent();
       const studentListEl = document.getElementById('coachStudentList');
+
+      if (!state.students.length) {
+        studentListEl.innerHTML = '<div class="rounded-2xl p-4 border border-dashed border-white/10 text-center text-xs text-zinc-400">Todavía no tenés alumnos. Tocá <span class="text-cyan-300 font-bold">+ Nuevo Alumno</span> para crear el primero.</div>';
+        return;
+      }
 
       studentListEl.innerHTML = state.students.map(s => {
         const active = s.id === state.activeStudentId;
