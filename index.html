@@ -469,6 +469,31 @@
       <!-- Workout Exercises -->
       <div id="workoutExerciseList" class="space-y-4"></div>
 
+
+      <!-- Monthly Training Calendar -->
+      <div id="studentCalendarCard" class="glass rounded-2xl p-4 sm:p-5 border border-lime-400/20 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-lime-400/15 text-lime-400 flex items-center justify-center">
+              <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-black text-white">Calendario de Entrenamientos</h3>
+              <p id="calMonthSummary" class="text-[11px] text-lime-300 font-semibold">0 días entrenados este mes</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCalPrevMonth" type="button" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <span id="calMonthLabel" class="text-xs font-extrabold text-white min-w-[110px] text-center capitalize">Diciembre 2026</span>
+            <button id="btnCalNextMonth" type="button" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-500">
+          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+        </div>
+        <div id="studentCalendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+      </div>
+
       <!-- Student Notes to Coach Section -->
       <div id="studentNotesToCoachCard" class="glass rounded-2xl p-4 sm:p-5 border border-cyan-400/20 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -597,13 +622,44 @@
                   <option value="5" class="bg-zinc-900">5 días</option>
                 </select>
               </div>
-              <button id="btnCoachPreviewStudent" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-cyan-300 border border-cyan-400/30 transition flex items-center gap-1.5">
+              <button id="btnCoachTemplates" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-amber-300 border border-amber-400/30 transition flex items-center gap-1.5">
+                <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+                <span>Plantillas</span>
+              </button>
+              <button id="btnCoachCopyTools" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-purple-300 border border-purple-400/30 transition flex items-center gap-1.5">
+                <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                <span>Duplicar</span>
+              </button>
+                            <button id="btnCoachPreviewStudent" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-cyan-300 border border-cyan-400/30 transition flex items-center gap-1.5">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                 <span>Probar como Alumno</span>
               </button>
               <button id="btnCoachSendOnline" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-lime-400 hover:from-cyan-300 hover:to-lime-300 text-zinc-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-cyan-400/20">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span>Enviar Online</span>
+              </button>
+            </div>
+          </div>
+
+
+          <!-- Cuota, Vencimiento, WhatsApp & Check-in Semanal -->
+          <div class="bg-zinc-900/60 p-3 rounded-2xl border border-white/5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="coachActiveCheckinBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 border border-white/10">Check-in: 0/3 esta sem</span>
+              <span id="coachActiveFeeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-400 border border-white/10">Sin fecha de cuota</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-zinc-950/90 px-2 py-1 rounded-xl border border-white/10">
+                <span class="text-[10px] font-bold text-zinc-400">Vence:</span>
+                <input id="coachStudentDueDate" type="date" class="bg-transparent text-xs font-bold text-white focus:outline-none [color-scheme:dark]" />
+              </div>
+              <button id="btnAdd30DaysFee" type="button" class="px-2.5 py-1.5 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 border border-lime-400/30 text-[11px] font-extrabold transition" title="Marcar pago del mes y sumar 30 días">
+                +30 días
+              </button>
+              <input id="coachStudentPhone" type="tel" placeholder="WhatsApp (ej: 1122334455)" class="bg-zinc-950/90 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 w-44" />
+              <button id="btnWhatsappFeeReminder" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold transition flex items-center gap-1">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>Recordar cuota</span>
               </button>
             </div>
           </div>
@@ -615,6 +671,21 @@
               <span class="text-[11px] font-bold text-zinc-500">Nombre del día:</span>
               <input id="coachDayNameInput" type="text" class="bg-zinc-950 border border-white/10 rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-cyan-400 w-40 sm:w-48" />
             </div>
+          </div>
+
+          <!-- Bloques del Día (a elección del profesor) -->
+          <div class="bg-zinc-900/70 rounded-2xl p-3 border border-cyan-400/20 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Bloques del día</span>
+                <span id="coachActiveBlockLabel" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">Agregando a: Bloque 1</span>
+              </div>
+              <button id="btnAddDayBlock" type="button" class="px-2.5 py-1 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-300 border border-cyan-400/30 text-[11px] font-extrabold transition flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Agregar bloque</span>
+              </button>
+            </div>
+            <div id="coachBlockTabs" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
 
           <!-- Quick Add Exercise Bar for Coach -->
@@ -680,6 +751,8 @@
                   <option value="Bíceps">Bíceps</option>
                   <option value="Espalda">Espalda</option>
                   <option value="Pecho">Pecho</option>
+                  <option value="Movilidad">Movilidad</option>
+                  <option value="Isométrico">Isométrico</option>
                 </select>
               </div>
             </div>
@@ -843,31 +916,109 @@
   </div>
 
   <!-- TEMPLATES MODAL -->
-  <div id="templatesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
-    <div class="glass w-full max-w-lg rounded-3xl p-6 border border-white/15 space-y-4 animate-in">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-5 h-5 text-lime-400"></i>
-          <span>Plantillas Rápidas</span>
-        </h3>
-        <button id="btnCloseTemplates" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
+  <div id="templatesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/88">
+    <div class="glass w-full max-w-2xl rounded-3xl overflow-hidden border border-white/15 shadow-2xl animate-in max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="layout-template" class="w-5 h-5 text-amber-300"></i>
+            <span>Mis Plantillas de Rutinas</span>
+          </h3>
+          <p class="text-xs text-zinc-400">Cada profesor tiene su propia biblioteca privada de plantillas.</p>
+        </div>
+        <button id="btnCloseTemplatesModal" type="button" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-zinc-400">Cargá una estructura probada al instante y después ajustala a tu gusto.</p>
-      <div class="space-y-2.5">
-        <button data-template="ppl" class="template-btn w-full text-left p-4 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-lime-400/40 transition">
-          <div class="font-bold text-sm text-white">Push / Pull / Legs (3 Días)</div>
-          <div class="text-xs text-zinc-400 mt-0.5">Empuje, Tirón y Piernas completos para hipertrofia balanceada.</div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="bg-zinc-900/80 border border-white/10 rounded-2xl p-3.5 space-y-2">
+          <label for="newTemplateName" class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Guardar rutina del alumno actual como plantilla</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="newTemplateName" type="text" placeholder="Ej: Hipertrofia 4 días, Principiante 2 días..." class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+            <button id="btnSaveCurrentAsTemplate" type="button" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold transition shrink-0">Guardar actual</button>
+          </div>
+        </div>
+        <div class="bg-zinc-900/80 border border-cyan-400/20 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wider">Crear nueva plantilla desde cero</p>
+            <button id="btnToggleCreateTemplate" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-300 border border-cyan-400/30 transition">+ Nueva plantilla</button>
+          </div>
+          <div id="createTemplateBuilder" class="hidden space-y-3 pt-2 border-t border-white/10">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="tplDraftName" type="text" placeholder="Nombre de la plantilla" class="sm:col-span-2 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+              <select id="tplDraftDaysCount" class="bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-400">
+                <option value="1">1 día</option><option value="2">2 días</option><option value="3" selected>3 días</option><option value="4">4 días</option><option value="5">5 días</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <select id="tplDraftDayIdx" class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+              <input id="tplDraftBlock" list="tplDraftBlockList" type="text" value="Bloque 1" placeholder="Bloque 1" title="Nombre del bloque" class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300 placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+              <datalist id="tplDraftBlockList">
+                <option value="Bloque 1"></option>
+                <option value="Bloque 2"></option>
+                <option value="Bloque 3"></option>
+                <option value="Bloque 4"></option>
+                <option value="Bloque 5"></option>
+              </datalist>
+              <select id="tplDraftCategory" class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+              <select id="tplDraftExercise" class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <input id="tplDraftSets" type="number" min="1" max="12" value="3" placeholder="Series" class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white text-center" />
+              <input id="tplDraftReps" type="text" value="10" placeholder="Reps" class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white text-center" />
+              <input id="tplDraftRest" type="number" min="15" max="300" value="75" placeholder="Desc." class="bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white text-center" />
+              <button id="btnAddExToTplDraft" type="button" class="rounded-xl bg-cyan-400 hover:bg-cyan-300 text-zinc-950 text-xs font-extrabold transition">+ Agregar</button>
+            </div>
+            <div id="tplDraftSummary" class="space-y-1.5 max-h-40 overflow-y-auto text-xs text-zinc-300"></div>
+            <div class="flex items-center justify-end gap-2">
+              <button id="btnClearTplDraft" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold transition">Limpiar</button>
+              <button id="btnSaveDraftTemplate" type="button" class="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 text-xs font-extrabold transition">Guardar nueva plantilla</button>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Plantillas disponibles</p>
+          <div id="templatesListContainer" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COPY / DUPLICATE MODAL -->
+  <div id="copyRoutineModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/88">
+    <div class="glass w-full max-w-md rounded-3xl overflow-hidden border border-white/15 shadow-2xl animate-in flex flex-col">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="copy-plus" class="w-5 h-5 text-purple-300"></i>
+            <span>Duplicar Día o Rutina</span>
+          </h3>
+          <p class="text-xs text-zinc-400">Copiá rápido sin volver a cargar cada ejercicio.</p>
+        </div>
+        <button id="btnCloseCopyModal" type="button" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-        <button data-template="fullbody" class="template-btn w-full text-left p-4 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-lime-400/40 transition">
-          <div class="font-bold text-sm text-white">Full Body Express (2 Días)</div>
-          <div class="text-xs text-zinc-400 mt-0.5">Ideal si entrenás 2 o 3 veces por semana con ejercicios multiarticulares.</div>
-        </button>
-        <button data-template="upperlower" class="template-btn w-full text-left p-4 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-lime-400/40 transition">
-          <div class="font-bold text-sm text-white">Torso / Pierna (2 Días)</div>
-          <div class="text-xs text-zinc-400 mt-0.5">División clásica de tren superior e inferior con alto volumen.</div>
-        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-zinc-900/80 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-bold text-white">1. Copiar día actual a otro día</p>
+          <div class="flex items-center gap-2">
+            <select id="copyTargetDaySelect" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"></select>
+            <button id="btnConfirmCopyDay" type="button" class="px-3.5 py-2 rounded-xl bg-purple-400 hover:bg-purple-300 text-zinc-950 text-xs font-extrabold transition shrink-0">
+              Copiar día
+            </button>
+          </div>
+        </div>
+        <div class="bg-zinc-900/80 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-bold text-white">2. Clonar rutina completa a otro alumno</p>
+          <div class="flex items-center gap-2">
+            <select id="copyTargetStudentSelect" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+            <button id="btnConfirmCopyStudent" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-zinc-950 text-xs font-extrabold transition shrink-0">
+              Clonar rutina
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-500">Reemplaza los días y ejercicios del alumno destino y lo guarda en la nube.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1011,6 +1162,25 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-zinc-900 border border-lime-400/40 text-white text-xs font-semibold shadow-2xl animate-in">
     <i data-lucide="check-circle" class="w-4 h-4 text-lime-400"></i>
     <span id="toastMsg">Ejercicio agregado</span>
+  </div>
+
+  <!-- CONFIRM DELETE STUDENT MODAL -->
+  <div id="confirmDeleteStudentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 border border-rose-500/30 space-y-4 animate-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-black text-white">Eliminar alumno</h3>
+          <p id="confirmDeleteStudentText" class="text-xs text-zinc-400 mt-1">¿Seguro que querés dar de baja a este alumno? Se borrarán su rutina y sus datos.</p>
+        </div>
+        <button id="btnCloseDeleteStudentModal" type="button" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelDeleteStudent" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold transition">Cancelar</button>
+        <button id="btnConfirmDeleteStudent" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold transition">Sí, eliminar</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1268,6 +1438,16 @@
           });
           const idx = state.students.findIndex(s => s.id === match.id || normalizeCodeKey(s.accessCode) === keyCode);
           if (idx >= 0) state.students[idx] = match; else state.students.push(match);
+          try {
+            const { data: vidRows } = await sbClient.rpc('get_videos_for_student_code', { p_code: cleanCode });
+            if (Array.isArray(vidRows)) {
+              const cloudVids = {};
+              vidRows.forEach(v => {
+                if (v && v.exercise_id && v.youtube_url) cloudVids[v.exercise_id] = v.youtube_url;
+              });
+              window.__studentCloudYoutubeMap = cloudVids;
+            }
+          } catch (e) {}
           return { match, errorMsg: '' };
         }
       } catch (err) {
@@ -1304,6 +1484,30 @@
       }
     }
 
+    async function cloudDeleteStudent(stu) {
+      if (!stu) return false;
+      if (!sbClient) initSupabase();
+      if (!sbClient) return false;
+      try {
+        const uid = await ensureCoachSession();
+        if (!uid) return false;
+        let { error } = await sbClient.from('students').delete().eq('id', stu.id).eq('coach_id', uid);
+        if (error && stu.accessCode) {
+          const cleanCode = String(stu.accessCode).trim().toUpperCase();
+          const res2 = await sbClient.from('students').delete().eq('coach_id', uid).eq('access_code', cleanCode);
+          error = res2.error;
+        }
+        if (error) {
+          setCloudStatus('Error nube: ' + error.message, false);
+          return false;
+        }
+        setCloudStatus('Nube sincronizada', true);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     async function cloudLoadCoachData(uid) {
       if (!sbClient || !uid) return;
       try {
@@ -1336,6 +1540,16 @@
           // Subir automáticamente cualquier alumno local que todavía no estuviera en la nube
           localOnly.forEach(s => cloudSaveStudent(s));
         }
+        try {
+          const { data: vidRows } = await sbClient.from('coach_videos').select('exercise_id, youtube_url').eq('coach_id', uid);
+          if (Array.isArray(vidRows)) {
+            const merged = getSavedYoutubeMap();
+            vidRows.forEach(v => {
+              if (v && v.exercise_id && v.youtube_url) merged[v.exercise_id] = v.youtube_url;
+            });
+            localStorage.setItem('ironflow_youtube_map_v1', JSON.stringify(merged));
+          }
+        } catch (e) {}
         const { data: exRows } = await sbClient.from('custom_exercises').select('*').eq('coach_id', uid);
         if (Array.isArray(exRows)) {
           exRows.forEach(r => {
@@ -3633,10 +3847,32 @@
         cues: ['Cuerpo recto como tabla y pecho cerca del suelo.'],
         mistakes: ['Dejar caer la cadera o abrir codos a 90°.'],
         breathing: 'Inhalá al bajar, exhalá al empujar.'
-      }
+      },
+      { id: 'mov-toracica-cuadrupedia', name: 'Movilidad Torácica en Cuadrupedia', muscle: 'Movilidad', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 2, defaultReps: '10/lado', defaultWeight: 0, defaultRest: 45, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=movilidad+toracica+cuadrupedia+tecnica', cues: ['Mano detrás de la nuca, cadera fija y rotá desde la espalda alta.'], mistakes: ['Girar la cadera para compensar la falta de rotación dorsal.'], breathing: 'Exhalá al abrir el codo hacia el techo.' },
+      { id: 'mov-gato-camello', name: 'Gato-Camello', muscle: 'Movilidad', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 2, defaultReps: '12', defaultWeight: 0, defaultRest: 30, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=gato+camello+movilidad+columna', cues: ['Articulá vértebra por vértebra entre flexión y extensión suave.'], mistakes: ['Hacer el movimiento rápido o forzar el cuello.'], breathing: 'Inhalá al arquear, exhalá al redondear la espalda.' },
+      { id: 'mov-cadera-90-90', name: 'Movilidad de Cadera 90/90', muscle: 'Movilidad', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 2, defaultReps: '8/lado', defaultWeight: 0, defaultRest: 45, animType: 'squat', youtubeUrl: 'https://www.youtube.com/results?search_query=movilidad+cadera+90+90+tecnica', cues: ['Mantené ambas rodillas a 90° y el torso erguido al rotar de lado.'], mistakes: ['Encorvar la zona lumbar o despegar los pies de más.'], breathing: 'Respiración nasal lenta durante cada cambio.' },
+      { id: 'mov-worlds-greatest', name: 'World’s Greatest Stretch', muscle: 'Movilidad', equipment: 'Colchoneta', difficulty: 'Intermedio', defaultSets: 2, defaultReps: '6/lado', defaultWeight: 0, defaultRest: 45, animType: 'lunge', youtubeUrl: 'https://www.youtube.com/results?search_query=worlds+greatest+stretch+tecnica', cues: ['Zancada larga, codo al empeine y abrí el brazo al cielo mirando la mano.'], mistakes: ['Apoyar la rodilla trasera sin controlar la tensión.'], breathing: 'Exhalá profundo en cada rotación torácica.' },
+      { id: 'mov-dislocacion-hombros', name: 'Dislocación de Hombros con Banda', muscle: 'Movilidad', equipment: 'Banda elástica o palo', difficulty: 'Principiante', defaultSets: 2, defaultReps: '12', defaultWeight: 0, defaultRest: 40, animType: 'ohp', youtubeUrl: 'https://www.youtube.com/results?search_query=dislocacion+hombros+banda+elastica', cues: ['Codos extendidos, agarre amplio y llevá la banda atrás sin arquear lumbares.'], mistakes: ['Doblar los codos o cerrar demasiado el agarre.'], breathing: 'Inhalá al subir, exhalá al bajar atrás.' },
+      { id: 'mov-tobillo-pared', name: 'Movilidad de Tobillo en Pared', muscle: 'Movilidad', equipment: 'Pared', difficulty: 'Principiante', defaultSets: 2, defaultReps: '10/lado', defaultWeight: 0, defaultRest: 30, animType: 'lunge', youtubeUrl: 'https://www.youtube.com/results?search_query=movilidad+tobillo+dorsiflexion+pared', cues: ['Talón pegado al piso y llevá la rodilla hacia la pared por encima del 2do dedo.'], mistakes: ['Despegar el talón del suelo.'], breathing: 'Respiración controlada en el punto final.' },
+      { id: 'mov-apertura-pecho', name: 'Apertura de Pecho en Marco', muscle: 'Movilidad', equipment: 'Marco o rack', difficulty: 'Principiante', defaultSets: 2, defaultReps: '30s/lado', defaultWeight: 0, defaultRest: 30, animType: 'fly', youtubeUrl: 'https://www.youtube.com/results?search_query=estiramiento+pecho+marco+puerta', cues: ['Antebrazo apoyado, pecho hacia adelante y hombro bajo.'], mistakes: ['Elevar el trapecio hacia la oreja.'], breathing: 'Exhalaciones largas para soltar tensión.' },
+      { id: 'mov-psoas-rotacion', name: 'Estiramiento de Psoas con Rotación', muscle: 'Movilidad', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 2, defaultReps: '8/lado', defaultWeight: 0, defaultRest: 40, animType: 'lunge', youtubeUrl: 'https://www.youtube.com/results?search_query=movilidad+psoas+rotacion+tronco', cues: ['Retroversión pélvica suave, apretá el glúteo trasero y rotá hacia la pierna delantera.'], mistakes: ['Quebrar la zona lumbar para bajar más.'], breathing: 'Respirá fluido manteniendo la cadera estable.' },
+      { id: 'mov-cadera-cars', name: 'Círculos Controlados de Cadera (CARs)', muscle: 'Movilidad', equipment: 'Sin equipo', difficulty: 'Intermedio', defaultSets: 2, defaultReps: '5/lado', defaultWeight: 0, defaultRest: 45, animType: 'squat', youtubeUrl: 'https://www.youtube.com/results?search_query=hip+cars+movilidad+cadera', cues: ['Generá tensión en todo el cuerpo y dibujá el círculo más amplio posible.'], mistakes: ['Inclinar el tronco lateralmente durante la abducción.'], breathing: 'Respiración constante y controlada.' },
+      { id: 'mov-escorpion-dinamico', name: 'Escorpión Dinámico', muscle: 'Movilidad', equipment: 'Colchoneta', difficulty: 'Intermedio', defaultSets: 2, defaultReps: '8/lado', defaultWeight: 0, defaultRest: 40, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=ejercicio+escorpion+movilidad+cadera', cues: ['Brazos en cruz pegados al suelo, llevá el pie hacia la mano contraria con control.'], mistakes: ['Despegar los hombros del suelo con tirones bruscos.'], breathing: 'Exhalá al cruzar la pierna.' },
+      { id: 'iso-plancha-frontal', name: 'Plancha Frontal Isométrica', muscle: 'Isométrico', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 3, defaultReps: '45s', defaultWeight: 0, defaultRest: 60, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=plancha+frontal+isometrica+tecnica', cues: ['Codos debajo de hombros, glúteos y abdomen apretados en línea recta.'], mistakes: ['Dejar caer la cadera o levantarla demasiado.'], breathing: 'Respiraciones cortas y firmes sin perder tensión.' },
+      { id: 'iso-plancha-lateral', name: 'Plancha Lateral Isométrica', muscle: 'Isométrico', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 3, defaultReps: '35s/lado', defaultWeight: 0, defaultRest: 45, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=plancha+lateral+isometrica+tecnica', cues: ['Cuerpo alineado de cabeza a pies, cadera alta todo el tiempo.'], mistakes: ['Rotar el pecho hacia el suelo o hundir el hombro.'], breathing: 'Respiración nasal constante.' },
+      { id: 'iso-wall-sit', name: 'Sentadilla Isométrica en Pared', muscle: 'Isométrico', equipment: 'Pared', difficulty: 'Principiante', defaultSets: 3, defaultReps: '45s', defaultWeight: 0, defaultRest: 60, animType: 'squat', youtubeUrl: 'https://www.youtube.com/results?search_query=wall+sit+sentadilla+isometrica+pared', cues: ['Espalda pegada a la pared, rodillas a 90° y peso repartido en todo el pie.'], mistakes: ['Apoyar las manos sobre los muslos para ayudarse.'], breathing: 'Respiración profunda y pareja.' },
+      { id: 'iso-hollow-body', name: 'Hollow Body Hold', muscle: 'Isométrico', equipment: 'Colchoneta', difficulty: 'Intermedio', defaultSets: 3, defaultReps: '30s', defaultWeight: 0, defaultRest: 60, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=hollow+body+hold+tecnica+correcta', cues: ['Zona lumbar pegada completamente al suelo, escápulas y piernas elevadas.'], mistakes: ['Despegar la zona lumbar generando hueco.'], breathing: 'Exhalaciones cortas manteniendo el core firme.' },
+      { id: 'iso-dead-hang', name: 'Dead Hang en Barra (Colgado)', muscle: 'Isométrico', equipment: 'Barra fija', difficulty: 'Principiante', defaultSets: 3, defaultReps: '40s', defaultWeight: 0, defaultRest: 60, animType: 'pullup', youtubeUrl: 'https://www.youtube.com/results?search_query=dead+hang+barra+isometrico', cues: ['Agarre firme, hombros activos o relajados según objetivo y cuerpo estable.'], mistakes: ['Balancearse o soltar el agarre de golpe.'], breathing: 'Respiración tranquila y profunda.' },
+      { id: 'iso-puente-gluteos', name: 'Puente de Glúteos Isométrico', muscle: 'Isométrico', equipment: 'Colchoneta', difficulty: 'Principiante', defaultSets: 3, defaultReps: '45s', defaultWeight: 0, defaultRest: 45, animType: 'deadlift', youtubeUrl: 'https://www.youtube.com/results?search_query=puente+gluteos+isometrico+tecnica', cues: ['Empujá con los talones, apretá glúteos arriba sin hiperextender lumbares.'], mistakes: ['Abrir las rodillas o cargar todo en la espalda baja.'], breathing: 'Respiración constante apretando el abdomen.' },
+      { id: 'iso-l-sit', name: 'L-Sit en Paralelas o Banco', muscle: 'Isométrico', equipment: 'Paralelas o bancos', difficulty: 'Avanzado', defaultSets: 3, defaultReps: '20s', defaultWeight: 0, defaultRest: 75, animType: 'plank', youtubeUrl: 'https://www.youtube.com/results?search_query=l+sit+paralelas+isometrico', cues: ['Hombros bien abajo, brazos bloqueados y piernas extendidas en paralelo al suelo.'], mistakes: ['Encoger los hombros hacia las orejas.'], breathing: 'Respiración corta y controlada.' },
+      { id: 'iso-dominada-arriba', name: 'Hold de Dominada Arriba', muscle: 'Isométrico', equipment: 'Barra fija', difficulty: 'Intermedio', defaultSets: 3, defaultReps: '20s', defaultWeight: 0, defaultRest: 75, animType: 'pullup', youtubeUrl: 'https://www.youtube.com/results?search_query=chin+up+hold+isometrico+barra', cues: ['Barbilla sobre la barra, codos pegados al cuerpo y dorsales activos.'], mistakes: ['Estirar el cuello para pasar la barra.'], breathing: 'Mantené el aire controlado sin bloquear la garganta.' },
+      { id: 'iso-split-squat-hold', name: 'Zancada Isométrica (Split Squat Hold)', muscle: 'Isométrico', equipment: 'Sin equipo o mancuernas', difficulty: 'Intermedio', defaultSets: 3, defaultReps: '30s/lado', defaultWeight: 0, defaultRest: 60, animType: 'lunge', youtubeUrl: 'https://www.youtube.com/results?search_query=split+squat+hold+isometrico', cues: ['Rodilla trasera cerca del suelo sin apoyar, torso firme y rodilla delantera estable.'], mistakes: ['Dejar caer la rodilla delantera hacia adentro.'], breathing: 'Respiración constante y controlada.' },
+      { id: 'iso-farmer-carry-static', name: 'Farmer Hold Estático (Agarre)', muscle: 'Isométrico', equipment: 'Mancuernas pesadas', difficulty: 'Intermedio', defaultSets: 3, defaultReps: '40s', defaultWeight: 24, defaultRest: 60, animType: 'deadlift', youtubeUrl: 'https://www.youtube.com/results?search_query=farmer+hold+isometrico+agarre', cues: ['Pecho alto, hombros firmes hacia atrás y apretá con fuerza el agarre.'], mistakes: ['Inclinar el tronco hacia adelante o encoger hombros.'], breathing: 'Respiración firme y diafragmática.' }
     ];
 
     const MUSCLE_COLORS = {
+      Movilidad: { badge: 'bg-teal-400/15 text-teal-300 border-teal-400/30', bar: 'bg-teal-400' },
+      'Isométrico': { badge: 'bg-orange-400/15 text-orange-300 border-orange-400/30', bar: 'bg-orange-400' },
       Pecho: { badge: 'bg-lime-400/15 text-lime-400 border-lime-400/30', bar: 'bg-lime-400' },
       Espalda: { badge: 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30', bar: 'bg-cyan-400' },
       Piernas: { badge: 'bg-amber-400/15 text-amber-400 border-amber-400/30', bar: 'bg-amber-400' },
@@ -4129,41 +4365,117 @@
         return;
       }
 
-      container.innerHTML = day.items.map(item => {
-        const ex = getExercise(item.exerciseId);
-        if (!ex) return '';
-        const setsCount = parseInt(item.sets, 10) || 1;
-        let rows = '';
-        for (let s = 0; s < setsCount; s++) {
-          const key = `${item.uid}-${s}`;
-          const checked = !!state.completedSets[key];
-          rows += `
-            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl ${checked ? 'bg-lime-400/10 border border-lime-400/30' : 'bg-zinc-900/70 border border-white/5'} transition">
-              <span class="text-xs font-bold ${checked ? 'text-lime-400' : 'text-zinc-400'}">Serie ${s + 1}</span>
-              <span class="text-xs font-semibold text-white">${item.reps} reps</span>
-              <span class="text-xs font-bold text-cyan-300">${item.weight > 0 ? item.weight + ' kg' : 'Corporal'}</span>
-              <button data-set-key="${key}" data-rest="${item.rest}" class="btn-check-set px-3 py-1 rounded-lg text-xs font-bold transition ${checked ? 'bg-lime-400 text-zinc-950' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200'}">
-                ${checked ? 'Hecha ✓' : 'Completar'}
-              </button>
+      if (!window.__expandedWorkoutBlocks) window.__expandedWorkoutBlocks = new Set();
+      const studentBlocks = ensureDayBlocks(day).filter(bName =>
+        day.items.some(it => (it.block || 'Bloque 1') === bName)
+      );
+
+      container.innerHTML = studentBlocks.map((bName, bIdx) => {
+        const bItems = day.items.filter(it => (it.block || 'Bloque 1') === bName);
+        let bTotalSets = 0;
+        let bDoneSets = 0;
+        bItems.forEach(it => {
+          const sc = parseInt(it.sets, 10) || 1;
+          bTotalSets += sc;
+          for (let s = 0; s < sc; s++) {
+            if (state.completedSets[`${it.uid}-${s}`]) bDoneSets++;
+          }
+        });
+        const isBlockOpen = window.__expandedWorkoutBlocks.has(bName);
+        const blockDone = bTotalSets > 0 && bDoneSets >= bTotalSets;
+
+        const exercisesHtml = bItems.map(item => {
+          const ex = getExercise(item.exerciseId);
+          if (!ex) return '';
+          const setsCount = parseInt(item.sets, 10) || 1;
+          let allChecked = true;
+          for (let s = 0; s < setsCount; s++) {
+            if (!state.completedSets[`${item.uid}-${s}`]) { allChecked = false; break; }
+          }
+          const mColor = (MUSCLE_COLORS[ex.muscle] && MUSCLE_COLORS[ex.muscle].badge) || 'bg-zinc-800 text-zinc-300 border-white/10';
+          return `
+            <div class="rounded-2xl p-3.5 border transition ${allChecked ? 'bg-lime-400/10 border-lime-400/35' : 'bg-zinc-900/75 border-white/10'}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${mColor}">${escapeHTML(ex.muscle)}</span>
+                    <span class="text-[11px] text-zinc-400 font-medium">Descanso: ${item.rest}s</span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-white">${escapeHTML(ex.name)}</h4>
+                  <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
+                    <span class="px-2 py-0.5 rounded-lg bg-zinc-950 border border-white/10 font-extrabold text-white">Series: <span class="text-lime-400">${setsCount}</span></span>
+                    <span class="px-2 py-0.5 rounded-lg bg-zinc-950 border border-white/10 font-bold text-zinc-200">${escapeHTML(item.reps)} reps</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-zinc-950 border border-white/10 font-bold text-cyan-300">${item.weight > 0 ? item.weight + ' kg' : 'Corporal'}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button data-watch-w="${ex.id}" type="button" class="btn-watch-w px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-cyan-400 flex items-center gap-1 border border-white/10">
+                    <i data-lucide="play" class="w-3 h-3 fill-cyan-400"></i>
+                    <span>Video</span>
+                  </button>
+                  <button data-toggle-all-uid="${escapeHTML(item.uid)}" data-sets-count="${setsCount}" data-rest="${item.rest}" type="button" class="btn-toggle-all-sets px-3 py-2 rounded-xl text-xs font-extrabold transition ${allChecked ? 'bg-lime-400 text-zinc-950' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-white/10'}">
+                    ${allChecked ? 'Hecho ✓' : 'Completar'}
+                  </button>
+                </div>
+              </div>
             </div>
           `;
-        }
+        }).join('');
+
         return `
-          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-white">${ex.name}</h3>
-                <p class="text-xs text-zinc-400">Descanso sugerido: ${item.rest}s</p>
+          <div class="glass rounded-2xl overflow-hidden border ${blockDone ? 'border-lime-400/50' : (isBlockOpen ? 'border-cyan-400/40' : 'border-white/10')} transition">
+            <div data-toggle-block="${escapeHTML(bName)}" class="btn-toggle-block cursor-pointer p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-white/[0.03] transition">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${bItems.length} ${bItems.length === 1 ? 'ejercicio' : 'ejercicios'}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${blockDone ? 'bg-lime-400/20 text-lime-300' : 'bg-zinc-800 text-zinc-300'}">${bDoneSets}/${bTotalSets} series</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-white">${escapeHTML(bName)}</h3>
+                <p class="text-[11px] text-zinc-400 mt-0.5">${isBlockOpen ? 'Tocá para ocultar los ejercicios' : 'Tocá para ver los ejercicios de este bloque'}</p>
               </div>
-              <button data-watch-w="${ex.id}" class="btn-watch-w px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-cyan-400 flex items-center gap-1.5 border border-white/10">
-                <i data-lucide="play" class="w-3.5 h-3.5 fill-cyan-400"></i>
-                <span>Ver Técnica</span>
-              </button>
+              <div class="w-9 h-9 rounded-xl bg-zinc-800/90 border border-white/10 flex items-center justify-center text-cyan-300 transition-transform shrink-0 ${isBlockOpen ? 'rotate-180' : ''}">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+              </div>
             </div>
-            <div class="space-y-2">${rows}</div>
+            <div class="${isBlockOpen ? 'block' : 'hidden'} px-4 pb-4 pt-2 border-t border-white/5 space-y-3">
+              ${exercisesHtml}
+            </div>
           </div>
         `;
       }).join('');
+
+      container.querySelectorAll('.btn-toggle-all-sets').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.dataset.toggleAllUid;
+          const cnt = parseInt(btn.dataset.setsCount, 10) || 1;
+          let allDone = true;
+          for (let s = 0; s < cnt; s++) {
+            if (!state.completedSets[`${uid}-${s}`]) { allDone = false; break; }
+          }
+          const nextVal = !allDone;
+          for (let s = 0; s < cnt; s++) {
+            if (nextVal) state.completedSets[`${uid}-${s}`] = true;
+            else delete state.completedSets[`${uid}-${s}`];
+          }
+          saveState();
+          if (nextVal && typeof startRestTimer === 'function') {
+            startRestTimer(parseInt(btn.dataset.rest, 10) || 60);
+          }
+          renderWorkoutMode();
+        });
+      });
+
+      container.querySelectorAll('.btn-toggle-block').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          const bName = hdr.dataset.toggleBlock;
+          if (!window.__expandedWorkoutBlocks) window.__expandedWorkoutBlocks = new Set();
+          if (window.__expandedWorkoutBlocks.has(bName)) window.__expandedWorkoutBlocks.delete(bName);
+          else window.__expandedWorkoutBlocks.add(bName);
+          renderWorkoutMode();
+        });
+      });
+
+      renderStudentCalendar(student);
 
       container.querySelectorAll('.btn-watch-w').forEach(b => b.addEventListener('click', () => openVideoModal(b.dataset.watchW)));
       container.querySelectorAll('.btn-check-set').forEach(b => b.addEventListener('click', () => {
@@ -4199,12 +4511,44 @@
       } catch (e) { return {}; }
     }
 
+    async function cloudSaveCoachVideo(exId, url) {
+      if (!sbClient) initSupabase();
+      const uid = state.coachUid || (await ensureCoachSession());
+      if (!sbClient || !uid || !exId) return false;
+      try {
+        if (url) {
+          const { error } = await sbClient.from('coach_videos').upsert({
+            coach_id: uid,
+            exercise_id: exId,
+            youtube_url: url,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'coach_id,exercise_id' });
+          return !error;
+        } else {
+          const { error } = await sbClient.from('coach_videos')
+            .delete()
+            .eq('coach_id', uid)
+            .eq('exercise_id', exId);
+          return !error;
+        }
+      } catch (e) {
+        return false;
+      }
+    }
+
     function saveYoutubeUrlForExercise(exId, url) {
       try {
         const map = getSavedYoutubeMap();
         if (url) map[exId] = url; else delete map[exId];
         localStorage.setItem('ironflow_youtube_map_v1', JSON.stringify(map));
       } catch (e) {}
+      if (state.userRole === 'coach') {
+        cloudSaveCoachVideo(exId, url).then(ok => {
+          if (ok && typeof showToast === 'function') {
+            showToast(url ? 'Video guardado y sincronizado para tus alumnos' : 'Video quitado en la nube');
+          }
+        });
+      }
     }
 
     function extractYoutubeId(rawUrl) {
@@ -4228,7 +4572,8 @@
       const repBadge = document.getElementById('videoRepLabel').parentElement;
 
       const ytMap = getSavedYoutubeMap();
-      const savedUrl = ytMap[ex.id] || ex.youtubeUrl || '';
+      const stuCloudMap = window.__studentCloudYoutubeMap || {};
+      const savedUrl = (state.userRole === 'student' ? (stuCloudMap[ex.id] || ytMap[ex.id]) : ytMap[ex.id]) || ex.youtubeUrl || '';
       const ytId = extractYoutubeId(savedUrl);
 
       const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent('como hacer ' + ex.name + ' tecnica correcta')}`;
@@ -5057,11 +5402,247 @@
       document.getElementById('btnGoToCoach').addEventListener('click', () => switchMode('coach'));
 
       document.getElementById('btnFinishWorkout').addEventListener('click', () => {
+        const stu = state.students.find(s => s.id === state.loggedInStudentId) || getActiveStudent();
+        if (stu) {
+          const meta = getStudentMeta(stu);
+          const now = new Date();
+          const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+          const updated = [...new Set([...meta.checkins, todayIso])].slice(-90);
+          saveStudentMeta(stu, { checkins: updated });
+          saveState();
+          renderStudentCalendar(stu);
+        }
         if (typeof confetti === 'function') {
           confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
         }
-        showToast('¡Entrenamiento completado! Excelente trabajo.');
+        showToast('¡Entrenamiento completado! Check-in semanal registrado.');
       });
+
+
+      document.getElementById('btnToggleCreateTemplate')?.addEventListener('click', () => {
+        const panel = document.getElementById('createTemplateBuilder');
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) populateTplDraftSelectors();
+      });
+      document.getElementById('tplDraftDaysCount')?.addEventListener('change', populateTplDraftSelectors);
+      document.getElementById('tplDraftCategory')?.addEventListener('change', populateTplDraftExercises);
+      document.getElementById('btnAddExToTplDraft')?.addEventListener('click', () => {
+        const dayIdx = parseInt(document.getElementById('tplDraftDayIdx')?.value, 10) || 0;
+        const exId = document.getElementById('tplDraftExercise')?.value;
+        const sets = Math.max(1, parseInt(document.getElementById('tplDraftSets')?.value, 10) || 3);
+        const reps = (document.getElementById('tplDraftReps')?.value || '10').trim();
+        const rest = Math.max(15, parseInt(document.getElementById('tplDraftRest')?.value, 10) || 75);
+        if (!exId) return;
+        const blockName = (document.getElementById('tplDraftBlock')?.value || 'Bloque 1').trim() || 'Bloque 1';
+        if (!__tplDraft.days[dayIdx]) __tplDraft.days[dayIdx] = { name: `Día ${dayIdx + 1}`, blocks: ['Bloque 1'], items: [] };
+        const dayObj = __tplDraft.days[dayIdx];
+        if (!Array.isArray(dayObj.blocks) || !dayObj.blocks.length) dayObj.blocks = ['Bloque 1'];
+        if (!dayObj.blocks.includes(blockName)) dayObj.blocks.push(blockName);
+        dayObj.items.push({ exerciseId: exId, block: blockName, sets, reps, rest, weight: 0 });
+        renderTplDraftSummary();
+      });
+      document.getElementById('btnClearTplDraft')?.addEventListener('click', () => {
+        __tplDraft = { daysCount: parseInt(document.getElementById('tplDraftDaysCount')?.value, 10) || 3, days: makeEmptyDays(5) };
+        const n = document.getElementById('tplDraftName');
+        if (n) n.value = '';
+        renderTplDraftSummary();
+      });
+      document.getElementById('btnSaveDraftTemplate')?.addEventListener('click', () => {
+        const name = (document.getElementById('tplDraftName')?.value || '').trim();
+        if (!name) { showToast('Escribí un nombre para tu nueva plantilla'); return; }
+        const totalEx = __tplDraft.days.slice(0, __tplDraft.daysCount).reduce((a, d) => a + ((d.items || []).length), 0);
+        if (totalEx === 0) { showToast('Agregá al menos un ejercicio a la plantilla'); return; }
+        const tpl = {
+          id: 'tpl_u_' + Date.now(),
+          name,
+          daysCount: __tplDraft.daysCount,
+          builtin: false,
+          days: __tplDraft.days.slice(0, __tplDraft.daysCount).map((d, i) => {
+            const blocks = ensureDayBlocks(d).slice();
+            return {
+              name: d.name || `Día ${i + 1}`,
+              blocks,
+              items: (d.items || []).map(it => ({
+                exerciseId: it.exerciseId,
+                block: (it.block && String(it.block).trim()) ? String(it.block).trim() : blocks[0],
+                sets: it.sets,
+                reps: it.reps,
+                rest: it.rest,
+                weight: it.weight || 0
+              }))
+            };
+          })
+        };
+        const list = [tpl, ...getSavedTemplates().filter(t => !t.builtin)];
+        saveUserTemplates(list);
+        __tplDraft = { daysCount: 3, days: makeEmptyDays(5) };
+        document.getElementById('tplDraftName').value = '';
+        document.getElementById('createTemplateBuilder')?.classList.add('hidden');
+        renderTemplatesModal();
+        showToast(`Plantilla "${name}" creada en tu biblioteca`);
+      });
+
+      document.getElementById('btnCalPrevMonth')?.addEventListener('click', () => {
+        __calViewDate = new Date(__calViewDate.getFullYear(), __calViewDate.getMonth() - 1, 1);
+        const stu = state.students.find(s => s.id === state.loggedInStudentId);
+        if (stu) renderStudentCalendar(stu);
+      });
+      document.getElementById('btnCalNextMonth')?.addEventListener('click', () => {
+        __calViewDate = new Date(__calViewDate.getFullYear(), __calViewDate.getMonth() + 1, 1);
+        const stu = state.students.find(s => s.id === state.loggedInStudentId);
+        if (stu) renderStudentCalendar(stu);
+      });
+
+      // --- Coach Time-Saving Tools & Cuotas Listeners ---
+      document.getElementById('btnCoachTemplates')?.addEventListener('click', () => {
+        renderTemplatesModal();
+        const m = document.getElementById('templatesModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('btnCloseTemplatesModal')?.addEventListener('click', () => {
+        document.getElementById('templatesModal').classList.add('hidden');
+        document.getElementById('templatesModal').classList.remove('flex');
+      });
+      document.getElementById('templatesModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'templatesModal') {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+      document.getElementById('btnSaveCurrentAsTemplate')?.addEventListener('click', () => {
+        const stu = getActiveStudent();
+        const nameEl = document.getElementById('newTemplateName');
+        const name = (nameEl?.value || '').trim();
+        if (!stu || !name) {
+          showToast('Escribí un nombre para la plantilla');
+          return;
+        }
+        const tpl = {
+          id: 'tpl_u_' + Date.now(),
+          name,
+          daysCount: stu.daysCount,
+          builtin: false,
+          days: stu.days.slice(0, stu.daysCount).map(d => {
+            const blocks = ensureDayBlocks(d).slice();
+            return {
+              name: d.name,
+              blocks,
+              items: (d.items || []).map(it => ({
+                exerciseId: it.exerciseId,
+                block: (it.block && String(it.block).trim()) ? String(it.block).trim() : blocks[0],
+                sets: it.sets,
+                reps: it.reps,
+                rest: it.rest,
+                weight: it.weight
+              }))
+            };
+          })
+        };
+        const list = [tpl, ...getSavedTemplates().filter(t => !t.builtin)];
+        saveUserTemplates(list);
+        if (nameEl) nameEl.value = '';
+        renderTemplatesModal();
+        showToast(`Plantilla "${name}" guardada`);
+      });
+
+      document.getElementById('btnCoachCopyTools')?.addEventListener('click', openCopyRoutineModal);
+      document.getElementById('btnCloseCopyModal')?.addEventListener('click', () => {
+        document.getElementById('copyRoutineModal').classList.add('hidden');
+        document.getElementById('copyRoutineModal').classList.remove('flex');
+      });
+      document.getElementById('copyRoutineModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'copyRoutineModal') {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+      document.getElementById('btnConfirmCopyDay')?.addEventListener('click', () => {
+        const stu = getActiveStudent();
+        const val = document.getElementById('copyTargetDaySelect')?.value;
+        if (!stu || val === '' || val == null) return;
+        const targetIdx = parseInt(val, 10);
+        const srcDay = stu.days[stu.activeDayIdx];
+        if (!srcDay) return;
+        stu.days[targetIdx] = {
+          name: stu.days[targetIdx]?.name || `Día ${targetIdx + 1}`,
+          blocks: [...ensureDayBlocks(srcDay)],
+          items: (srcDay.items || []).map((it, k) => ({ ...it, block: it.block || 'Bloque 1', uid: 'cp_' + Date.now() + '_' + k }))
+        };
+        saveState();
+        cloudSaveStudent(stu);
+        document.getElementById('copyRoutineModal').classList.add('hidden');
+        document.getElementById('copyRoutineModal').classList.remove('flex');
+        renderCoachMode();
+        showToast(`Día ${stu.activeDayIdx + 1} copiado al Día ${targetIdx + 1}`);
+      });
+      document.getElementById('btnConfirmCopyStudent')?.addEventListener('click', () => {
+        const srcStu = getActiveStudent();
+        const destId = document.getElementById('copyTargetStudentSelect')?.value;
+        const destStu = state.students.find(s => s.id === destId);
+        if (!srcStu || !destStu) return;
+        destStu.daysCount = srcStu.daysCount;
+        destStu.days = srcStu.days.map((d, idx) => ({
+          name: d.name || `Día ${idx + 1}`,
+          blocks: [...ensureDayBlocks(d)],
+          items: (d.items || []).map((it, k) => ({ ...it, block: it.block || 'Bloque 1', uid: 'cs_' + Date.now() + '_' + idx + '_' + k }))
+        }));
+        destStu.activeDayIdx = 0;
+        saveState();
+        cloudSaveStudent(destStu);
+        document.getElementById('copyRoutineModal').classList.add('hidden');
+        document.getElementById('copyRoutineModal').classList.remove('flex');
+        renderCoachMode();
+        showToast(`Rutina clonada a ${destStu.name}`);
+      });
+
+      document.getElementById('coachStudentDueDate')?.addEventListener('change', (e) => {
+        const stu = getActiveStudent();
+        if (!stu) return;
+        saveStudentMeta(stu, { dueDate: e.target.value || '' });
+        renderCoachMode();
+      });
+      document.getElementById('btnAdd30DaysFee')?.addEventListener('click', () => {
+        const stu = getActiveStudent();
+        if (!stu) return;
+        const meta = getStudentMeta(stu);
+        const now = new Date();
+        let base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (meta.dueDate) {
+          const p = meta.dueDate.split('-').map(Number);
+          const d = new Date(p[0], p[1] - 1, p[2]);
+          if (d > base) base = d;
+        }
+        base.setDate(base.getDate() + 30);
+        const iso = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+        saveStudentMeta(stu, { dueDate: iso });
+        renderCoachMode();
+        showToast(`Cuota de ${stu.name} renovada hasta el ${base.toLocaleDateString('es-AR')}`);
+      });
+      document.getElementById('coachStudentPhone')?.addEventListener('input', (e) => {
+        const stu = getActiveStudent();
+        if (!stu) return;
+        saveStudentMeta(stu, { phone: e.target.value.trim() });
+      });
+      document.getElementById('btnWhatsappFeeReminder')?.addEventListener('click', () => {
+        const stu = getActiveStudent();
+        if (!stu) return;
+        const meta = getStudentMeta(stu);
+        const rawPhone = String(meta.phone || '').replace(/\D/g, '');
+        if (!rawPhone) {
+          showToast('Cargá primero el número de WhatsApp del alumno');
+          document.getElementById('coachStudentPhone')?.focus();
+          return;
+        }
+        const phone = rawPhone.startsWith('54') ? rawPhone : ('549' + rawPhone);
+        const dueTxt = meta.dueDate
+          ? (() => { const p = meta.dueDate.split('-').map(Number); return `${p[2]}/${p[1]}/${p[0]}`; })()
+          : 'estos días';
+        const msg = `¡Hola ${stu.name}! Te recuerdo que tu cuota mensual de entrenamiento en IRONFLOW vence el ${dueTxt}. Cualquier duda avisame 🙌`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+
 
       document.getElementById('btnTimerMinus').addEventListener('click', () => {
         state.timer.remaining = Math.max(0, state.timer.remaining - 15);
@@ -5152,7 +5733,7 @@
         }
       });
 
-      document.getElementById('btnTemplates').addEventListener('click', () => {
+      document.getElementById('btnTemplates')?.addEventListener('click', () => {
         const planInfo = COACH_PLANS[state.coachPlan] || COACH_PLANS.oro;
         if (!planInfo.canTemplates) {
           showToast('Las Plantillas Rápidas son exclusivas del Plan Oro ($22.000 ARS).');
@@ -5160,15 +5741,13 @@
           document.getElementById('plansModal').classList.add('flex');
           return;
         }
+        renderTemplatesModal();
         document.getElementById('templatesModal').classList.remove('hidden');
         document.getElementById('templatesModal').classList.add('flex');
       });
-      document.getElementById('btnCloseTemplates').addEventListener('click', () => {
+      document.getElementById('btnCloseTemplates')?.addEventListener('click', () => {
         document.getElementById('templatesModal').classList.add('hidden');
         document.getElementById('templatesModal').classList.remove('flex');
-      });
-      document.querySelectorAll('.template-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyTemplate(btn.dataset.template));
       });
 
       document.getElementById('btnExport').addEventListener('click', openExportModal);
@@ -5930,7 +6509,7 @@
     // ==========================================
     // 9. COACH / PROFESOR ONLINE MODE
     // ==========================================
-    const CATEGORY_ORDER = ['Piernas', 'Glúteos', 'Core', 'Potencia', 'Pliometría', 'Aceleración', 'Unipodal', 'Unilateral', 'Tríceps', 'Hombros', 'Bíceps', 'Espalda', 'Pecho'];
+    const CATEGORY_ORDER = ['Piernas', 'Glúteos', 'Core', 'Potencia', 'Pliometría', 'Aceleración', 'Unipodal', 'Unilateral', 'Tríceps', 'Hombros', 'Bíceps', 'Espalda', 'Pecho', 'Movilidad', 'Isométrico'];
 
     function populateCoachCategories() {
       const catEl = document.getElementById('coachCategorySelect');
@@ -5984,6 +6563,407 @@
       }
     }
 
+
+    // =========================================================================
+    // IRONFLOW COACH TOOLS: PLANTILLAS, DUPLICAR, CHECK-IN Y CUOTAS
+    // =========================================================================
+    const TEMPLATES_KEY = 'ironflow_templates_v1';
+    function getCoachTemplatesKey() {
+      const owner = (state.coachUid || state.userEmail || 'default').toLowerCase().replace(/[^a-z0-9@._-]/g, '');
+      return `${TEMPLATES_KEY}_${owner}`;
+    }
+    const STUDENT_META_KEY = 'ironflow_student_meta_v1';
+
+    function getDefaultTemplates() {
+      return [
+        {
+          id: 'tpl-fullbody-3',
+          name: 'Full Body 3 días (Base)',
+          daysCount: 3,
+          builtin: true,
+          days: [
+            { name: 'Día 1 · Full Body A', items: [
+              { exerciseId: 'sentadilla-barra', sets: 3, reps: '8-10', rest: 90, weight: 40 },
+              { exerciseId: 'press-banca', sets: 3, reps: '8-10', rest: 90, weight: 40 },
+              { exerciseId: 'remo-barra', sets: 3, reps: '10', rest: 75, weight: 35 }
+            ]},
+            { name: 'Día 2 · Full Body B', items: [
+              { exerciseId: 'peso-muerto-rumano', sets: 3, reps: '10', rest: 90, weight: 40 },
+              { exerciseId: 'press-militar', sets: 3, reps: '10', rest: 75, weight: 25 },
+              { exerciseId: 'jalon-pecho', sets: 3, reps: '10-12', rest: 75, weight: 40 }
+            ]},
+            { name: 'Día 3 · Full Body C', items: [
+              { exerciseId: 'prensa-piernas', sets: 3, reps: '12', rest: 75, weight: 80 },
+              { exerciseId: 'zancadas-bulgaras', sets: 3, reps: '10', rest: 75, weight: 10 },
+              { exerciseId: 'plancha', sets: 3, reps: '45s', rest: 60, weight: 0 }
+            ]}
+          ]
+        },
+        {
+          id: 'tpl-torso-pierna-4',
+          name: 'Torso / Pierna 4 días',
+          daysCount: 4,
+          builtin: true,
+          days: [
+            { name: 'Día 1 · Torso Fuerza', items: [
+              { exerciseId: 'press-banca', sets: 4, reps: '6-8', rest: 120, weight: 50 },
+              { exerciseId: 'dominadas', sets: 4, reps: '6-8', rest: 90, weight: 0 },
+              { exerciseId: 'press-militar', sets: 3, reps: '8-10', rest: 90, weight: 30 }
+            ]},
+            { name: 'Día 2 · Pierna Fuerza', items: [
+              { exerciseId: 'sentadilla-barra', sets: 4, reps: '6-8', rest: 120, weight: 60 },
+              { exerciseId: 'peso-muerto-rumano', sets: 3, reps: '8-10', rest: 90, weight: 50 },
+              { exerciseId: 'gemelos-de-pie', sets: 3, reps: '15', rest: 60, weight: 30 }
+            ]},
+            { name: 'Día 3 · Torso Hipertrofia', items: [
+              { exerciseId: 'press-inclinado', sets: 3, reps: '10-12', rest: 75, weight: 20 },
+              { exerciseId: 'jalon-pecho', sets: 3, reps: '10-12', rest: 75, weight: 45 },
+              { exerciseId: 'curl-biceps', sets: 3, reps: '12', rest: 60, weight: 12 },
+              { exerciseId: 'extension-triceps', sets: 3, reps: '12', rest: 60, weight: 20 }
+            ]},
+            { name: 'Día 4 · Pierna Hipertrofia', items: [
+              { exerciseId: 'prensa-piernas', sets: 3, reps: '12', rest: 90, weight: 100 },
+              { exerciseId: 'extension-cuadriceps', sets: 3, reps: '12-15', rest: 60, weight: 35 },
+              { exerciseId: 'curl-femoral', sets: 3, reps: '12-15', rest: 60, weight: 30 }
+            ]}
+          ]
+        }
+      ];
+    }
+
+    function getSavedTemplates() {
+      try {
+        const raw = localStorage.getItem(getCoachTemplatesKey());
+        const userList = raw ? JSON.parse(raw) : [];
+        return [...(Array.isArray(userList) ? userList : []), ...getDefaultTemplates()];
+      } catch (e) {
+        return getDefaultTemplates();
+      }
+    }
+
+    function saveUserTemplates(list) {
+      try {
+        const onlyUser = list.filter(t => !t.builtin);
+        localStorage.setItem(getCoachTemplatesKey(), JSON.stringify(onlyUser));
+      } catch (e) {}
+    }
+
+    function getStudentMetaMap() {
+      try {
+        const raw = localStorage.getItem(STUDENT_META_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function getStudentMeta(stu) {
+      if (!stu) return { dueDate: '', phone: '', checkins: [] };
+      const key = normalizeCodeKey(stu.accessCode || stu.id);
+      const map = getStudentMetaMap();
+      const m = map[key] || {};
+      return {
+        dueDate: m.dueDate || stu.dueDate || '',
+        phone: m.phone || stu.phone || '',
+        checkins: Array.isArray(m.checkins) ? m.checkins : (Array.isArray(stu.checkins) ? stu.checkins : [])
+      };
+    }
+
+    function saveStudentMeta(stu, partial) {
+      if (!stu) return;
+      const key = normalizeCodeKey(stu.accessCode || stu.id);
+      const map = getStudentMetaMap();
+      const current = getStudentMeta(stu);
+      const updated = { ...current, ...partial };
+      map[key] = updated;
+      stu.dueDate = updated.dueDate;
+      stu.phone = updated.phone;
+      stu.checkins = updated.checkins;
+      try { localStorage.setItem(STUDENT_META_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    function getWeekStartISO() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = Sun, 1 = Mon
+      const diff = (day === 0 ? -6 : 1 - day);
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      return mon.toISOString().slice(0, 10);
+    }
+
+    function getWeeklyCheckinCount(stu) {
+      const meta = getStudentMeta(stu);
+      const weekStart = getWeekStartISO();
+      return meta.checkins.filter(d => String(d) >= weekStart).length;
+    }
+
+    function getFeeStatus(dueDateStr) {
+      if (!dueDateStr) return { key: 'none', label: 'Sin fecha de cuota', shortLabel: '', cls: 'bg-zinc-800 text-zinc-400 border-white/10' };
+      const today = new Date();
+      const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const parts = dueDateStr.split('-').map(Number);
+      if (parts.length !== 3) return { key: 'none', label: 'Sin fecha de cuota', shortLabel: '', cls: 'bg-zinc-800 text-zinc-400 border-white/10' };
+      const due = new Date(parts[0], parts[1] - 1, parts[2]);
+      const diffDays = Math.round((due - t0) / 86400000);
+      if (diffDays < 0) {
+        return { key: 'overdue', label: `Vencida hace ${Math.abs(diffDays)}d`, shortLabel: 'Vencida', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' };
+      }
+      if (diffDays <= 5) {
+        return { key: 'soon', label: diffDays === 0 ? 'Vence hoy' : `Vence en ${diffDays}d`, shortLabel: 'Por vencer', cls: 'bg-amber-400/15 text-amber-300 border-amber-400/30' };
+      }
+      return { key: 'ok', label: `Al día (${diffDays}d)`, shortLabel: 'Al día', cls: 'bg-lime-400/15 text-lime-300 border-lime-400/30' };
+    }
+
+    function renderTemplatesModal() {
+      const box = document.getElementById('templatesListContainer');
+      if (!box) return;
+      const tpls = getSavedTemplates();
+      box.innerHTML = tpls.map(t => `
+        <div class="bg-zinc-900/70 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${escapeHTML(t.name)}</div>
+            <div class="text-[11px] text-zinc-400">${t.daysCount} días · ${(t.days || []).reduce((acc, d) => acc + ((d.items || []).length), 0)} ejercicios ${(t.days || []).some(d => Array.isArray(d.blocks) && d.blocks.length > 1) ? '· Por bloques ' : ''}${t.builtin ? '· Base IRONFLOW' : '· Propia'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-apply-tpl="${escapeHTML(t.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 text-[11px] font-extrabold transition">Aplicar</button>
+            ${t.builtin ? '' : `<button data-del-tpl="${escapeHTML(t.id)}" type="button" class="p-1.5 rounded-xl bg-zinc-800 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}
+          </div>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-apply-tpl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = getSavedTemplates().find(x => x.id === btn.dataset.applyTpl);
+          const stu = getActiveStudent();
+          if (!tpl || !stu) return;
+          stu.daysCount = Math.min(5, Math.max(1, tpl.daysCount || 3));
+          const newDays = makeEmptyDays(5);
+          (tpl.days || []).forEach((d, idx) => {
+            if (idx < 5) {
+              const rawBlocks = (Array.isArray(d.blocks) && d.blocks.length) ? d.blocks.map(b => String(b).trim()).filter(Boolean) : ['Bloque 1'];
+              const uniqueBlocks = [...new Set(rawBlocks)];
+              if (!uniqueBlocks.length) uniqueBlocks.push('Bloque 1');
+              newDays[idx] = {
+                name: d.name || `Día ${idx + 1}`,
+                blocks: uniqueBlocks,
+                items: (d.items || []).map((it, k) => {
+                  const blk = (it.block && String(it.block).trim()) ? String(it.block).trim() : uniqueBlocks[0];
+                  if (!uniqueBlocks.includes(blk)) uniqueBlocks.push(blk);
+                  return {
+                    uid: 'tpl_' + Date.now() + '_' + idx + '_' + k,
+                    exerciseId: it.exerciseId,
+                    block: blk,
+                    sets: it.sets || 3,
+                    reps: it.reps || '10',
+                    rest: it.rest || 75,
+                    weight: it.weight || 0
+                  };
+                })
+              };
+              ensureDayBlocks(newDays[idx]);
+            }
+          });
+          stu.days = newDays;
+          stu.activeDayIdx = 0;
+          window.__activeCoachBlock = (newDays[0].blocks && newDays[0].blocks[0]) || 'Bloque 1';
+          saveState();
+          cloudSaveStudent(stu);
+          document.getElementById('templatesModal').classList.add('hidden');
+          document.getElementById('templatesModal').classList.remove('flex');
+          renderCoachMode();
+          showToast(`Plantilla "${tpl.name}" aplicada a ${stu.name}`);
+        });
+      });
+
+      box.querySelectorAll('[data-del-tpl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const list = getSavedTemplates().filter(x => x.id !== btn.dataset.delTpl);
+          saveUserTemplates(list);
+          renderTemplatesModal();
+          showToast('Plantilla eliminada');
+        });
+      });
+      refreshIcons();
+    }
+
+
+    let __tplDraft = { daysCount: 3, days: makeEmptyDays(5) };
+
+    function populateTplDraftSelectors() {
+      const cntEl = document.getElementById('tplDraftDaysCount');
+      const dayEl = document.getElementById('tplDraftDayIdx');
+      const catEl = document.getElementById('tplDraftCategory');
+      const exEl = document.getElementById('tplDraftExercise');
+      if (!cntEl || !dayEl || !catEl || !exEl) return;
+      __tplDraft.daysCount = Math.min(5, Math.max(1, parseInt(cntEl.value, 10) || 3));
+      const curDay = parseInt(dayEl.value, 10) || 0;
+      dayEl.innerHTML = '';
+      for (let i = 0; i < __tplDraft.daysCount; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i); opt.textContent = `Día ${i + 1}`;
+        dayEl.appendChild(opt);
+      }
+      dayEl.value = String(Math.min(curDay, __tplDraft.daysCount - 1));
+      if (!catEl.options.length) {
+        CATEGORY_ORDER.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c; opt.textContent = c;
+          catEl.appendChild(opt);
+        });
+      }
+      populateTplDraftExercises();
+      renderTplDraftSummary();
+    }
+
+    function populateTplDraftExercises() {
+      const catEl = document.getElementById('tplDraftCategory');
+      const exEl = document.getElementById('tplDraftExercise');
+      if (!catEl || !exEl) return;
+      exEl.innerHTML = '';
+      EXERCISES.filter(e => e.muscle === catEl.value).forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = e.id; opt.textContent = e.name;
+        exEl.appendChild(opt);
+      });
+    }
+
+    function renderTplDraftSummary() {
+      const box = document.getElementById('tplDraftSummary');
+      if (!box) return;
+      let htmlOut = '';
+      for (let i = 0; i < __tplDraft.daysCount; i++) {
+        const items = (__tplDraft.days[i] && __tplDraft.days[i].items) || [];
+        if (items.length === 0) {
+          htmlOut += `<div class="text-[11px] text-zinc-500">Día ${i + 1}: sin ejercicios todavía</div>`;
+        } else {
+          const dayBlocks = ensureDayBlocks(__tplDraft.days[i]);
+          const groupedHtml = dayBlocks.map(blk => {
+            const blkEntries = items.map((it, idx) => ({ it, idx })).filter(e => (e.it.block || 'Bloque 1') === blk);
+            if (!blkEntries.length) return '';
+            return `<div class="pl-2 border-l-2 border-cyan-400/40 space-y-0.5 mt-1">
+              <div class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">${escapeHTML(blk)}</div>
+              ${blkEntries.map(({ it, idx }) => {
+                const ex = getExercise(it.exerciseId);
+                return `<div class="flex items-center justify-between gap-2 text-[11px] text-zinc-300">
+                  <span class="truncate">${escapeHTML(ex ? ex.name : it.exerciseId)} · ${it.sets}x${it.reps}</span>
+                  <button type="button" data-rm-draft="${i}:${idx}" class="text-rose-400 hover:text-rose-300 font-bold">✕</button>
+                </div>`;
+              }).join('')}
+            </div>`;
+          }).join('');
+          htmlOut += `<div class="bg-zinc-950/70 rounded-xl p-2 border border-white/5 space-y-1">
+            <div class="text-[11px] font-bold text-cyan-300">Día ${i + 1} (${items.length})</div>
+            ${groupedHtml}
+          </div>`;
+        }
+      }
+      box.innerHTML = htmlOut;
+      box.querySelectorAll('[data-rm-draft]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [d, k] = btn.dataset.rmDraft.split(':').map(Number);
+          if (__tplDraft.days[d] && Array.isArray(__tplDraft.days[d].items)) {
+            __tplDraft.days[d].items.splice(k, 1);
+            renderTplDraftSummary();
+          }
+        });
+      });
+    }
+
+    let __calViewDate = new Date();
+    function renderStudentCalendar(student) {
+      const grid = document.getElementById('studentCalendarGrid');
+      const label = document.getElementById('calMonthLabel');
+      const summary = document.getElementById('calMonthSummary');
+      if (!grid || !label || !student) return;
+      const year = __calViewDate.getFullYear();
+      const month = __calViewDate.getMonth();
+      const monthNames = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+      label.textContent = `${monthNames[month]} ${year}`;
+      const meta = getStudentMeta(student);
+      const trainedSet = new Set((meta.checkins || []).map(d => String(d).slice(0, 10)));
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += '<span></span>';
+      let trainedThisMonth = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const didTrain = trainedSet.has(iso);
+        if (didTrain) trainedThisMonth++;
+        const isToday = iso === todayIso;
+        const cls = didTrain
+          ? 'bg-lime-400 text-zinc-950 font-black'
+          : (isToday ? 'bg-cyan-400/15 text-cyan-300 font-bold border border-cyan-400/50' : 'bg-zinc-900/70 text-zinc-400 font-semibold border border-white/5');
+        cells += `<div class="h-8 rounded-lg flex items-center justify-center text-xs ${cls}" title="${didTrain ? 'Entrenaste este día' : iso}">${d}</div>`;
+      }
+      grid.innerHTML = cells;
+      if (summary) {
+        summary.textContent = trainedThisMonth === 1 ? '1 día entrenado este mes' : `${trainedThisMonth} días entrenados este mes`;
+      }
+    }
+
+    function openCopyRoutineModal() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const daySel = document.getElementById('copyTargetDaySelect');
+      daySel.innerHTML = '';
+      for (let i = 0; i < stu.daysCount; i++) {
+        if (i === stu.activeDayIdx) continue;
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `Día ${i + 1} · ${(stu.days[i] && stu.days[i].name) || ''}`;
+        daySel.appendChild(opt);
+      }
+      if (!daySel.options.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Necesitás al menos 2 días';
+        daySel.appendChild(opt);
+      }
+
+      const stuSel = document.getElementById('copyTargetStudentSelect');
+      stuSel.innerHTML = '';
+      state.students.filter(s => s.id !== stu.id).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.name} (${s.accessCode})`;
+        stuSel.appendChild(opt);
+      });
+      if (!stuSel.options.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Agregá otro alumno primero';
+        stuSel.appendChild(opt);
+      }
+
+      const m = document.getElementById('copyRoutineModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+    }
+
+
+    function ensureDayBlocks(day) {
+      if (!day) return ['Bloque 1'];
+      if (!Array.isArray(day.blocks) || day.blocks.length === 0) {
+        day.blocks = ['Bloque 1'];
+      }
+      if (Array.isArray(day.items)) {
+        day.items.forEach(it => {
+          if (!it.block || !String(it.block).trim()) it.block = 'Bloque 1';
+          if (!day.blocks.includes(it.block)) day.blocks.push(it.block);
+        });
+      }
+      return day.blocks;
+    }
+
+    function getActiveCoachBlock(day) {
+      const blocks = ensureDayBlocks(day);
+      if (!window.__activeCoachBlock || !blocks.includes(window.__activeCoachBlock)) {
+        window.__activeCoachBlock = blocks[0];
+      }
+      return window.__activeCoachBlock;
+    }
+
     function renderCoachMode() {
       const planInfo = COACH_PLANS[state.coachPlan] || COACH_PLANS.oro;
       const badgeEl = document.getElementById('coachPlanBadge');
@@ -6001,15 +6981,29 @@
 
       studentListEl.innerHTML = state.students.map(s => {
         const active = s.id === state.activeStudentId;
+        const wkCount = getWeeklyCheckinCount(s);
+        const meta = getStudentMeta(s);
+        const fee = getFeeStatus(meta.dueDate);
+        const hasNote = Boolean(s.studentNotes && String(s.studentNotes).trim());
+        const wkCls = wkCount >= s.daysCount ? 'text-lime-300' : (wkCount > 0 ? 'text-amber-300' : 'text-zinc-500');
         return `
           <div data-stu-id="${s.id}" class="stu-card cursor-pointer rounded-2xl p-3 border transition ${active ? 'bg-cyan-400/10 border-cyan-400/50' : 'bg-zinc-900/70 border-white/5 hover:border-white/20'}">
             <div class="flex items-center justify-between gap-2">
               <div class="font-bold text-sm text-white truncate">${escapeHTML(s.name)}</div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-cyan-300">${s.daysCount} días/sem</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-cyan-300">${s.daysCount} días/sem</span>
+                <button type="button" data-del-stu="${s.id}" title="Eliminar alumno" aria-label="Eliminar alumno" class="w-5 h-5 rounded-md bg-zinc-800/90 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-300 flex items-center justify-center transition">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
             <div class="flex items-center justify-between gap-2 mt-1">
               <span class="text-[11px] text-zinc-400 font-medium truncate">${escapeHTML(s.goal)} · ${escapeHTML(s.level)}</span>
               <span class="text-[10px] font-mono font-bold text-lime-400">${escapeHTML(s.accessCode)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 mt-2 pt-1.5 border-t border-white/5">
+              <span class="text-[10px] font-bold ${wkCls}">✓ ${wkCount}/${s.daysCount} esta sem${hasNote ? ' · 💬 Nota' : ''}</span>
+              ${fee.shortLabel ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md border ${fee.cls}">${fee.shortLabel}</span>` : ''}
             </div>
           </div>
         `;
@@ -6020,6 +7014,26 @@
           state.activeStudentId = card.dataset.stuId;
           saveState();
           renderCoachMode();
+        });
+      });
+
+      studentListEl.querySelectorAll('[data-del-stu]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const stuId = btn.dataset.delStu;
+          const stu = state.students.find(x => x.id === stuId);
+          if (!stu) return;
+          window.__pendingDeleteStudentId = stuId;
+          const txtEl = document.getElementById('confirmDeleteStudentText');
+          if (txtEl) {
+            txtEl.textContent = `¿Seguro que querés dar de baja a "${stu.name}" (${stu.accessCode})? Se borrarán su rutina y sus datos.`;
+          }
+          const m = document.getElementById('confirmDeleteStudentModal');
+          if (m) {
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            refreshIcons();
+          }
         });
       });
 
@@ -6035,6 +7049,23 @@
       if (fbBox) {
         fbBox.textContent = student.studentNotes ? student.studentNotes : 'Sin notas del alumno todavía.';
       }
+      const actMeta = getStudentMeta(student);
+      const actFee = getFeeStatus(actMeta.dueDate);
+      const actWk = getWeeklyCheckinCount(student);
+      const chkEl = document.getElementById('coachActiveCheckinBadge');
+      if (chkEl) {
+        chkEl.textContent = `Check-in: ${actWk}/${student.daysCount} esta sem`;
+        chkEl.className = `text-[11px] font-bold px-2.5 py-1 rounded-lg border ${actWk >= student.daysCount ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : (actWk > 0 ? 'bg-amber-400/15 text-amber-300 border-amber-400/30' : 'bg-zinc-800 text-zinc-300 border-white/10')}`;
+      }
+      const feeEl = document.getElementById('coachActiveFeeBadge');
+      if (feeEl) {
+        feeEl.textContent = actFee.label;
+        feeEl.className = `text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${actFee.cls}`;
+      }
+      const dueIn = document.getElementById('coachStudentDueDate');
+      if (dueIn && document.activeElement !== dueIn) dueIn.value = actMeta.dueDate || '';
+      const phIn = document.getElementById('coachStudentPhone');
+      if (phIn && document.activeElement !== phIn) phIn.value = actMeta.phone || '';
 
       // Render Day 1..5 Tabs
       const dayTabsEl = document.getElementById('coachDayTabs');
@@ -6058,57 +7089,168 @@
 
       populateCoachSelect(document.getElementById('coachSearchInput').value);
 
-      const listEl = document.getElementById('coachRoutineList');
-      if (activeDay.items.length === 0) {
-        listEl.innerHTML = `<div class="rounded-2xl border border-dashed border-white/15 p-6 text-center text-xs text-zinc-400">No hay ejercicios asignados en <strong>${activeDay.name}</strong>. Buscá y asigná ejercicios desde la barra de arriba.</div>`;
-      } else {
-        listEl.innerHTML = activeDay.items.map((item, idx) => {
-          const ex = getExercise(item.exerciseId);
-          if (!ex) return '';
-          const colors = MUSCLE_COLORS[ex.muscle] || MUSCLE_COLORS.Pecho;
+      const dayBlocks = ensureDayBlocks(activeDay);
+      const currentBlock = getActiveCoachBlock(activeDay);
+      const activeBlockLbl = document.getElementById('coachActiveBlockLabel');
+      if (activeBlockLbl) activeBlockLbl.textContent = `Agregando a: ${currentBlock}`;
+
+      const blockTabsEl = document.getElementById('coachBlockTabs');
+      if (blockTabsEl) {
+        blockTabsEl.innerHTML = dayBlocks.map(bName => {
+          const cnt = activeDay.items.filter(it => (it.block || 'Bloque 1') === bName).length;
+          const isAct = bName === currentBlock;
           return `
-            <div class="bg-zinc-900/90 rounded-2xl p-3.5 border border-white/10 space-y-2.5 animate-in">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-xs font-black text-zinc-500">#${idx + 1}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${colors.badge}">${ex.muscle}</span>
-                  <h4 class="font-bold text-sm text-white truncate">${escapeHTML(ex.name)}</h4>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button data-coach-watch="${ex.id}" class="coach-watch px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-cyan-400 flex items-center gap-1">
-                    <i data-lucide="play" class="w-3 h-3 fill-cyan-400"></i> Video
-                  </button>
-                  <button data-coach-del="${item.uid}" class="coach-del p-1.5 rounded-lg hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <label class="block bg-zinc-950/80 rounded-xl px-2.5 py-1.5 border border-white/5">
-                  <span class="block text-[9px] uppercase text-zinc-500 font-bold">Series</span>
-                  <input data-cuid="${item.uid}" data-cfield="sets" type="number" min="1" value="${item.sets}" class="coach-inp w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
-                </label>
-                <label class="block bg-zinc-950/80 rounded-xl px-2.5 py-1.5 border border-white/5">
-                  <span class="block text-[9px] uppercase text-zinc-500 font-bold">Reps</span>
-                  <input data-cuid="${escapeHTML(item.uid)}" data-cfield="reps" type="text" value="${escapeHTML(item.reps)}" class="coach-inp w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
-                </label>
-                <label class="block bg-zinc-950/80 rounded-xl px-2.5 py-1.5 border border-white/5">
-                  <span class="block text-[9px] uppercase text-zinc-500 font-bold">Peso kg</span>
-                  <input data-cuid="${item.uid}" data-cfield="weight" type="number" min="0" step="2.5" value="${item.weight}" class="coach-inp w-full bg-transparent text-xs font-bold text-lime-400 focus:outline-none" />
-                </label>
-                <label class="block bg-zinc-950/80 rounded-xl px-2.5 py-1.5 border border-white/5">
-                  <span class="block text-[9px] uppercase text-zinc-500 font-bold">Desc (s)</span>
-                  <input data-cuid="${item.uid}" data-cfield="rest" type="number" min="15" step="15" value="${item.rest}" class="coach-inp w-full bg-transparent text-xs font-bold text-cyan-400 focus:outline-none" />
-                </label>
-                <label class="block col-span-2 sm:col-span-1 bg-zinc-950/80 rounded-xl px-2.5 py-1.5 border border-white/5">
-                  <span class="block text-[9px] uppercase text-zinc-500 font-bold">Nota Profe</span>
-                  <input data-cuid="${escapeHTML(item.uid)}" data-cfield="cue" type="text" value="${escapeHTML(item.cue || '')}" placeholder="Tip..." class="coach-inp w-full bg-transparent text-xs text-zinc-200 focus:outline-none" />
-                </label>
-              </div>
-            </div>
+            <button type="button" data-select-block="${escapeHTML(bName)}" class="btn-select-block px-3 py-1 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${isAct ? 'bg-cyan-400 text-zinc-950 border-cyan-300' : 'bg-zinc-950 text-zinc-300 border-white/10 hover:border-cyan-400/40'}">
+              <span>${escapeHTML(bName)}</span>
+              <span class="text-[10px] opacity-80">(${cnt})</span>
+            </button>
           `;
         }).join('');
+        blockTabsEl.querySelectorAll('.btn-select-block').forEach(btn => {
+          btn.addEventListener('click', () => {
+            window.__activeCoachBlock = btn.dataset.selectBlock;
+            if (!window.__expandedCoachBlocks) window.__expandedCoachBlocks = new Set();
+            window.__expandedCoachBlocks.add(btn.dataset.selectBlock);
+            renderCoachMode();
+          });
+        });
       }
+
+      const listEl = document.getElementById('coachRoutineList');
+      const blockOptionsHtml = (selectedBlock) => dayBlocks.map(b =>
+        `<option value="${escapeHTML(b)}" ${b === selectedBlock ? 'selected' : ''} class="bg-zinc-900">${escapeHTML(b)}</option>`
+      ).join('');
+
+      listEl.innerHTML = dayBlocks.map(bName => {
+        const bItems = activeDay.items
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => (item.block || 'Bloque 1') === bName);
+
+        const bodyHtml = bItems.length === 0
+          ? `<div class="rounded-xl border border-dashed border-white/10 p-3 text-center text-[11px] text-zinc-500">Sin ejercicios en ${escapeHTML(bName)}. Seleccionalo arriba y asigná ejercicios.</div>`
+          : bItems.map(({ item, idx }, localIdx) => {
+              const ex = getExercise(item.exerciseId);
+              if (!ex) return '';
+              const colors = MUSCLE_COLORS[ex.muscle] || MUSCLE_COLORS.Pecho;
+              return `
+                <div class="bg-zinc-950/75 rounded-2xl p-3 border border-white/10 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-[11px] font-black text-zinc-500">#${localIdx + 1}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${colors.badge}">${escapeHTML(ex.muscle)}</span>
+                      <h4 class="font-bold text-sm text-white truncate">${escapeHTML(ex.name)}</h4>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <select data-uid="${item.uid}" class="coach-move-block bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-[10px] font-bold text-cyan-300 focus:outline-none cursor-pointer" title="Mover ejercicio a otro bloque">
+                        ${blockOptionsHtml(item.block || 'Bloque 1')}
+                      </select>
+                      <button data-coach-watch="${ex.id}" type="button" class="coach-watch px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-cyan-400">Video</button>
+                      <button data-coach-del="${escapeHTML(item.uid)}" type="button" class="coach-del px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[11px] font-bold">✕</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-4 gap-2">
+                    <div>
+                      <label class="block text-[10px] text-zinc-500 font-bold mb-0.5">Series</label>
+                      <input type="number" min="1" max="15" value="${item.sets}" data-cuid="${escapeHTML(item.uid)}" data-cfield="sets" class="coach-inp w-full bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white text-center" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-500 font-bold mb-0.5">Reps</label>
+                      <input type="text" value="${escapeHTML(item.reps)}" data-cuid="${escapeHTML(item.uid)}" data-cfield="reps" class="coach-inp w-full bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white text-center" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-500 font-bold mb-0.5">Peso (kg)</label>
+                      <input type="number" min="0" step="2.5" value="${item.weight}" data-cuid="${escapeHTML(item.uid)}" data-cfield="weight" class="coach-inp w-full bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300 text-center" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-500 font-bold mb-0.5">Desc. (s)</label>
+                      <input type="number" min="15" max="300" step="15" value="${item.rest}" data-cuid="${escapeHTML(item.uid)}" data-cfield="rest" class="coach-inp w-full bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white text-center" />
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        if (!window.__expandedCoachBlocks) window.__expandedCoachBlocks = new Set([currentBlock]);
+        const isCoachBlockOpen = window.__expandedCoachBlocks.has(bName);
+        return `
+          <div class="bg-zinc-900/90 rounded-2xl overflow-hidden border ${bName === currentBlock ? 'border-cyan-400/45' : 'border-white/10'} transition">
+            <div data-toggle-coach-block="${escapeHTML(bName)}" class="btn-toggle-coach-block cursor-pointer p-3.5 flex items-center justify-between gap-2 hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <input type="text" value="${escapeHTML(bName)}" data-old-block="${escapeHTML(bName)}" class="coach-rename-block bg-transparent text-xs sm:text-sm font-black text-cyan-300 focus:bg-zinc-950 focus:px-2 focus:py-0.5 rounded-lg focus:outline-none border border-transparent focus:border-cyan-400/40 min-w-0" />
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 shrink-0">${bItems.length} ${bItems.length === 1 ? 'ejercicio' : 'ejercicios'}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${dayBlocks.length > 1 ? `<button type="button" data-del-block="${escapeHTML(bName)}" class="btn-del-block text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/25 transition">Eliminar</button>` : ''}
+                <div class="w-8 h-8 rounded-xl bg-zinc-800/90 border border-white/10 flex items-center justify-center text-cyan-300 transition-transform ${isCoachBlockOpen ? 'rotate-180' : ''}">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+            <div class="${isCoachBlockOpen ? 'block' : 'hidden'} px-3.5 pb-3.5 pt-2 border-t border-white/5 space-y-2">${bodyHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.btn-toggle-coach-block').forEach(hdr => {
+        hdr.addEventListener('click', (e) => {
+          if (e.target.closest('.coach-rename-block') || e.target.closest('.btn-del-block')) return;
+          const bName = hdr.dataset.toggleCoachBlock;
+          if (!window.__expandedCoachBlocks) window.__expandedCoachBlocks = new Set();
+          if (window.__expandedCoachBlocks.has(bName)) window.__expandedCoachBlocks.delete(bName);
+          else window.__expandedCoachBlocks.add(bName);
+          renderCoachMode();
+        });
+      });
+
+      listEl.querySelectorAll('.coach-move-block').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const it = activeDay.items.find(x => x.uid === sel.dataset.uid);
+          if (it) {
+            it.block = sel.value;
+            saveState();
+            renderCoachMode();
+            showToast(`Ejercicio movido a ${sel.value}`);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('.coach-rename-block').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const oldName = inp.dataset.oldBlock;
+          const newName = inp.value.trim();
+          if (!newName || newName === oldName) { inp.value = oldName; return; }
+          if (dayBlocks.includes(newName)) {
+            showToast('Ya existe un bloque con ese nombre');
+            inp.value = oldName;
+            return;
+          }
+          const bIdx = dayBlocks.indexOf(oldName);
+          if (bIdx !== -1) dayBlocks[bIdx] = newName;
+          activeDay.items.forEach(it => {
+            if ((it.block || 'Bloque 1') === oldName) it.block = newName;
+          });
+          if (window.__activeCoachBlock === oldName) window.__activeCoachBlock = newName;
+          saveState();
+          renderCoachMode();
+        });
+      });
+
+      listEl.querySelectorAll('.btn-del-block').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.delBlock;
+          const remaining = dayBlocks.filter(b => b !== target);
+          if (remaining.length === 0) return;
+          const fallback = remaining[0];
+          activeDay.items.forEach(it => {
+            if ((it.block || 'Bloque 1') === target) it.block = fallback;
+          });
+          activeDay.blocks = remaining;
+          if (window.__activeCoachBlock === target) window.__activeCoachBlock = fallback;
+          saveState();
+          renderCoachMode();
+          showToast(`Bloque eliminado (sus ejercicios pasaron a ${fallback})`);
+        });
+      });
 
       listEl.querySelectorAll('.coach-watch').forEach(b => b.addEventListener('click', () => openVideoModal(b.dataset.coachWatch)));
       listEl.querySelectorAll('.coach-del').forEach(b => b.addEventListener('click', () => {
@@ -6285,14 +7427,33 @@
         if (id) openVideoModal(id);
       });
 
+      document.getElementById('btnAddDayBlock')?.addEventListener('click', () => {
+        const student = getActiveStudent();
+        if (!student) return;
+        const activeDay = student.days[student.activeDayIdx] || student.days[0];
+        const blocks = ensureDayBlocks(activeDay);
+        let n = blocks.length + 1;
+        let newName = `Bloque ${n}`;
+        while (blocks.includes(newName)) { n++; newName = `Bloque ${n}`; }
+        blocks.push(newName);
+        window.__activeCoachBlock = newName;
+        if (!window.__expandedCoachBlocks) window.__expandedCoachBlocks = new Set();
+        window.__expandedCoachBlocks.add(newName);
+        saveState();
+        renderCoachMode();
+        showToast(`${newName} creado. Ya podés asignarle ejercicios.`);
+      });
+
       document.getElementById('btnCoachAddExercise').addEventListener('click', () => {
         const student = getActiveStudent();
         const exId = document.getElementById('coachExerciseSelect').value;
         const ex = getExercise(exId);
         if (!student || !ex) return;
         const activeDay = student.days[student.activeDayIdx] || student.days[0];
+        const targetBlock = getActiveCoachBlock(activeDay);
         activeDay.items.push({
           uid: 'c_' + Date.now(),
+          block: targetBlock,
           exerciseId: ex.id,
           sets: ex.defaultSets,
           reps: ex.defaultReps,
@@ -6401,7 +7562,35 @@
       });
     }
 
+    function closeDeleteStudentModal() {
+      const m = document.getElementById('confirmDeleteStudentModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      window.__pendingDeleteStudentId = null;
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btnCloseDeleteStudentModal')?.addEventListener('click', closeDeleteStudentModal);
+      document.getElementById('btnCancelDeleteStudent')?.addEventListener('click', closeDeleteStudentModal);
+      document.getElementById('confirmDeleteStudentModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'confirmDeleteStudentModal') closeDeleteStudentModal();
+      });
+      document.getElementById('btnConfirmDeleteStudent')?.addEventListener('click', () => {
+        const stuId = window.__pendingDeleteStudentId;
+        const stu = state.students.find(x => x.id === stuId);
+        closeDeleteStudentModal();
+        if (!stu) return;
+        state.students = state.students.filter(x => x.id !== stuId);
+        if (state.activeStudentId === stuId) {
+          state.activeStudentId = state.students[0] ? state.students[0].id : null;
+        }
+        saveState();
+        cloudDeleteStudent(stu);
+        renderCoachMode();
+        showToast(`Alumno "${stu.name}" eliminado`);
+      });
+    });
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+
+  
 </body>
 </html>
