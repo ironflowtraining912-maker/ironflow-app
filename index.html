@@ -1324,7 +1324,7 @@
       try {
         const { data: existing, error: selErr } = await sbClient
           .from('coaches')
-          .select('id, plan, is_invited')
+          .select('id, plan, is_invited, plan_expires_at')
           .eq('id', uid)
           .maybeSingle();
         if (!selErr && existing && existing.id) {
@@ -4037,6 +4037,21 @@
       oro: { name: 'Plan Oro', price: 22000, maxStudents: Infinity, canExport: true, canTemplates: true, badgeCls: 'bg-yellow-400/15 text-yellow-300 border-yellow-400/30' }
     };
 
+    function isCoachPlanExpired(planExpiresAt) {
+      if (!planExpiresAt) return false;
+      const ms = new Date(planExpiresAt).getTime();
+      return Number.isFinite(ms) && ms <= Date.now();
+    }
+
+    function formatShortDateAR(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (!Number.isFinite(d.getTime())) return '';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return `${dd}/${mm}`;
+    }
+
     function formatARS(amount) {
       return '$' + Number(amount || 0).toLocaleString('es-AR') + ' ARS';
     }
@@ -5366,9 +5381,11 @@
           if (sbClient) {
             ensureCoachSession().then(async (uid) => {
               if (!uid) return;
-              const { data: coachRow } = await sbClient.from('coaches').select('plan').eq('id', uid).maybeSingle();
-              if (coachRow && coachRow.plan && COACH_PLANS[coachRow.plan]) {
+              const { data: coachRow } = await sbClient.from('coaches').select('plan, plan_expires_at, is_invited').eq('id', uid).maybeSingle();
+              const retExpired = coachRow && !coachRow.is_invited && isCoachPlanExpired(coachRow.plan_expires_at);
+              if (coachRow && coachRow.plan && COACH_PLANS[coachRow.plan] && !retExpired) {
                 state.coachPlan = coachRow.plan;
+                state.coachPlanExpiresAt = coachRow.plan_expires_at || '';
                 state.userRole = 'coach';
                 const coaches = getSavedCoaches();
                 const idx = coaches.findIndex(c => c.email === (state.userEmail || '').toLowerCase());
@@ -6079,14 +6096,18 @@
               await cloudEnsureCoachRow(authData.user.id, 'pending');
               const { data: coachRow } = await sbClient.from('coaches').select('*').eq('id', authData.user.id).maybeSingle();
               if (coachRow) {
-                const isCloudPaid = Boolean(COACH_PLANS[coachRow.plan]) || Boolean(coachRow.is_invited);
+                const isExpired = !coachRow.is_invited && isCoachPlanExpired(coachRow.plan_expires_at);
+                const isCloudPaid = (Boolean(COACH_PLANS[coachRow.plan]) && !isExpired) || Boolean(coachRow.is_invited);
+                state.coachPlanExpiresAt = coachRow.plan_expires_at || '';
                 found = {
                   name: coachRow.name,
                   email: coachRow.email,
                   plan: isCloudPaid ? coachRow.plan : 'pending',
                   paid: isCloudPaid,
+                  expired: isExpired,
+                  planExpiresAt: coachRow.plan_expires_at || '',
                   isInvited: Boolean(coachRow.is_invited),
-                  pendingPlan: (candidate && candidate.pendingPlan) ? candidate.pendingPlan : 'bronce'
+                  pendingPlan: COACH_PLANS[coachRow.plan] ? coachRow.plan : ((candidate && candidate.pendingPlan) ? candidate.pendingPlan : 'bronce')
                 };
               } else if (!found) {
                 found = { name: email.split('@')[0], email, plan: 'pending', paid: false, pendingPlan: 'bronce' };
@@ -6128,7 +6149,9 @@
           if (ckPriceEl) ckPriceEl.innerHTML = `${formatARS(pInfo.price)}<span class="text-[10px] font-normal text-zinc-400">/mes</span>`;
           const ckErr = document.getElementById('checkoutError');
           if (ckErr) {
-            ckErr.textContent = 'Tu cuenta todavía no tiene un pago confirmado. Completá el pago en Mercado Pago para activar tu plan.';
+            ckErr.textContent = found.expired
+              ? 'Tu plan venció (cumplió 30 días desde el último pago). Tus alumnos, rutinas, bloques y videos siguen guardados. Renová tu pago en Mercado Pago para recuperar todo tal cual lo dejaste.'
+              : 'Tu cuenta todavía no tiene un pago confirmado. Completá el pago en Mercado Pago para activar tu plan.';
             ckErr.classList.remove('hidden');
           }
           e.target.reset();
@@ -6969,9 +6992,10 @@
       if (badgeEl && usageEl) {
         badgeEl.textContent = `${planInfo.name} (${formatARS(planInfo.price)})`;
         badgeEl.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${planInfo.badgeCls}`;
-        usageEl.textContent = planInfo.maxStudents === Infinity
+        const expSuffix = state.coachPlanExpiresAt ? ` · Vence ${formatShortDateAR(state.coachPlanExpiresAt)}` : '';
+        usageEl.textContent = (planInfo.maxStudents === Infinity
           ? `${state.students.length} alumnos · Ilimitado`
-          : `${state.students.length} / ${planInfo.maxStudents} alumnos`;
+          : `${state.students.length} / ${planInfo.maxStudents} alumnos`) + expSuffix;
       }
 
       const student = getActiveStudent();
