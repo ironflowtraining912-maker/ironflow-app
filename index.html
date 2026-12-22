@@ -4213,7 +4213,10 @@
         name: (meta && meta.exerciseName) || humanizeExerciseId(exerciseId),
         muscle: (meta && meta.exerciseMuscle) || 'Personalizado',
         difficulty: 'Libre',
-        equipment: (meta && meta.exerciseEquipment) || 'Segun indicacion',
+        equipment: (meta && meta.exerciseEquipment) || 'Según indicación',
+        breathing: 'Controlá la respiración en cada repetición.',
+        cues: ['Mantené buena postura y técnica controlada en todo el recorrido.', 'Respetá el tiempo de descanso indicado por tu profesor.'],
+        mistakes: ['No sacrifiques la técnica por mover más peso o ir más rápido.'],
         animation: 'press',
         youtubeUrl: (meta && meta.youtubeUrl) || ''
       };
@@ -4651,7 +4654,7 @@
       const s = String(rawUrl || '').trim();
       if (!s) return '';
       if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-      const m = s.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      const m = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
       return m ? m[1] : '';
     }
 
@@ -4676,8 +4679,9 @@
       }
       const stuCloudMap = window.__studentCloudYoutubeMap || {};
       const savedUrl = (state.userRole === 'student' ? (stuCloudMap[ex.id] || ytMap[ex.id]) : ytMap[ex.id]) || ex.youtubeUrl || '';
-      if (state.userRole === 'student' && !savedUrl && !ex.__cloudVidChecked) {
-        ex.__cloudVidChecked = true;
+      const nowMs = Date.now();
+      if (state.userRole === 'student' && !savedUrl && (!window.__lastStuVidFetchAt || nowMs - window.__lastStuVidFetchAt > 5000)) {
+        window.__lastStuVidFetchAt = nowMs;
         const activeStu = state.students.find(st => st.id === state.loggedInStudentId) || state.students[0];
         if (activeStu && activeStu.accessCode) {
           cloudFetchVideosForStudent(activeStu.accessCode).then(fresh => {
@@ -4753,11 +4757,13 @@
       badge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${colors.badge}`;
       document.getElementById('modalDiffBadge').textContent = ex.difficulty;
       document.getElementById('modalTitle').textContent = ex.name;
-      document.getElementById('modalEquipment').textContent = `Equipo: ${ex.equipment}`;
-      document.getElementById('modalBreathing').textContent = ex.breathing;
+      document.getElementById('modalEquipment').textContent = `Equipo: ${ex.equipment || 'Según indicación'}`;
+      document.getElementById('modalBreathing').textContent = ex.breathing || 'Controlá la respiración en cada repetición.';
 
-      document.getElementById('modalCues').innerHTML = ex.cues.map(c => `<li class="flex items-start gap-2"><span class="text-lime-400 font-bold">•</span><span>${escapeHTML(c)}</span></li>`).join('');
-      document.getElementById('modalMistakes').innerHTML = ex.mistakes.map(m => `<li class="flex items-start gap-2"><span class="text-rose-400 font-bold">•</span><span>${escapeHTML(m)}</span></li>`).join('');
+      const cuesList = Array.isArray(ex.cues) ? ex.cues : [];
+      const mistakesList = Array.isArray(ex.mistakes) ? ex.mistakes : [];
+      document.getElementById('modalCues').innerHTML = cuesList.map(c => `<li class="flex items-start gap-2"><span class="text-lime-400 font-bold">•</span><span>${escapeHTML(c)}</span></li>`).join('');
+      document.getElementById('modalMistakes').innerHTML = mistakesList.map(m => `<li class="flex items-start gap-2"><span class="text-rose-400 font-bold">•</span><span>${escapeHTML(m)}</span></li>`).join('');
 
       const assignBar = document.getElementById('modalYoutubeAssignBar');
       const toggleYtBtn = document.getElementById('btnToggleYoutubeAssign');
