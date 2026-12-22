@@ -1541,13 +1541,23 @@
           localOnly.forEach(s => cloudSaveStudent(s));
         }
         try {
-          const { data: vidRows } = await sbClient.from('coach_videos').select('exercise_id, youtube_url').eq('coach_id', uid);
-          if (Array.isArray(vidRows)) {
+          const { data: vidRows, error: vidErr } = await sbClient.from('coach_videos').select('exercise_id, youtube_url').eq('coach_id', uid);
+          if (!vidErr && Array.isArray(vidRows)) {
+            const cloudKeys = new Set();
             const merged = getSavedYoutubeMap();
             vidRows.forEach(v => {
-              if (v && v.exercise_id && v.youtube_url) merged[v.exercise_id] = v.youtube_url;
+              if (v && v.exercise_id && v.youtube_url) {
+                merged[v.exercise_id] = v.youtube_url;
+                cloudKeys.add(v.exercise_id);
+              }
             });
             localStorage.setItem('ironflow_youtube_map_v1', JSON.stringify(merged));
+            // Subir automáticamente videos locales que todavía no estén en la nube
+            Object.entries(merged).forEach(([exId, yUrl]) => {
+              if (!cloudKeys.has(exId) && yUrl) {
+                cloudSaveCoachVideo(exId, yUrl);
+              }
+            });
           }
         } catch (e) {}
         const { data: exRows } = await sbClient.from('custom_exercises').select('*').eq('coach_id', uid);
@@ -4528,8 +4538,10 @@
 
     async function cloudSaveCoachVideo(exId, url) {
       if (!sbClient) initSupabase();
-      const uid = state.coachUid || (await ensureCoachSession());
-      if (!sbClient || !uid || !exId) return false;
+      const uid = (await ensureCoachSession()) || state.coachUid;
+      if (!sbClient) return { ok: false, error: 'Sin conexión a Supabase' };
+      if (!uid) return { ok: false, error: 'Iniciá sesión nuevamente como Profesor' };
+      if (!exId) return { ok: false, error: 'Ejercicio inválido' };
       try {
         if (url) {
           const { error } = await sbClient.from('coach_videos').upsert({
@@ -4538,16 +4550,38 @@
             youtube_url: url,
             updated_at: new Date().toISOString()
           }, { onConflict: 'coach_id,exercise_id' });
-          return !error;
+          if (error) return { ok: false, error: error.message || 'No se pudo guardar en Supabase' };
+          return { ok: true, error: '' };
         } else {
           const { error } = await sbClient.from('coach_videos')
             .delete()
             .eq('coach_id', uid)
             .eq('exercise_id', exId);
-          return !error;
+          if (error) return { ok: false, error: error.message || 'No se pudo borrar en Supabase' };
+          return { ok: true, error: '' };
         }
       } catch (e) {
-        return false;
+        return { ok: false, error: (e && e.message) || 'Error de red' };
+      }
+    }
+
+    async function cloudFetchVideosForStudent(accessCode) {
+      const cleanCode = String(accessCode || '').trim().toUpperCase();
+      if (!cleanCode) return null;
+      if (!sbClient) initSupabase();
+      if (!sbClient) return null;
+      try {
+        const { data: vidRows, error } = await sbClient.rpc('get_videos_for_student_code', { p_code: cleanCode });
+        if (error || !Array.isArray(vidRows)) return null;
+        const cloudVids = {};
+        vidRows.forEach(v => {
+          if (v && v.exercise_id && v.youtube_url) cloudVids[v.exercise_id] = v.youtube_url;
+        });
+        window.__studentCloudYoutubeMap = cloudVids;
+        try { localStorage.setItem('ironflow_student_cloud_vids_v1', JSON.stringify(cloudVids)); } catch (e) {}
+        return cloudVids;
+      } catch (e) {
+        return null;
       }
     }
 
@@ -4558,9 +4592,12 @@
         localStorage.setItem('ironflow_youtube_map_v1', JSON.stringify(map));
       } catch (e) {}
       if (state.userRole === 'coach') {
-        cloudSaveCoachVideo(exId, url).then(ok => {
-          if (ok && typeof showToast === 'function') {
-            showToast(url ? 'Video guardado y sincronizado para tus alumnos' : 'Video quitado en la nube');
+        cloudSaveCoachVideo(exId, url).then(res => {
+          if (typeof showToast !== 'function') return;
+          if (res && res.ok) {
+            showToast(url ? 'Video guardado en la nube para todos tus alumnos' : 'Video quitado en la nube');
+          } else {
+            showToast('Guardado solo en este navegador (nube: ' + ((res && res.error) || 'error') + ')');
           }
         });
       }
@@ -4587,8 +4624,25 @@
       const repBadge = document.getElementById('videoRepLabel').parentElement;
 
       const ytMap = getSavedYoutubeMap();
+      if (!window.__studentCloudYoutubeMap) {
+        try {
+          const cached = localStorage.getItem('ironflow_student_cloud_vids_v1');
+          if (cached) window.__studentCloudYoutubeMap = JSON.parse(cached);
+        } catch (e) {}
+      }
       const stuCloudMap = window.__studentCloudYoutubeMap || {};
       const savedUrl = (state.userRole === 'student' ? (stuCloudMap[ex.id] || ytMap[ex.id]) : ytMap[ex.id]) || ex.youtubeUrl || '';
+      if (state.userRole === 'student' && !savedUrl && !ex.__cloudVidChecked) {
+        ex.__cloudVidChecked = true;
+        const activeStu = state.students.find(st => st.id === state.loggedInStudentId) || state.students[0];
+        if (activeStu && activeStu.accessCode) {
+          cloudFetchVideosForStudent(activeStu.accessCode).then(fresh => {
+            if (fresh && fresh[ex.id] && animState.exercise && animState.exercise.id === ex.id) {
+              renderModalVideoSource(ex);
+            }
+          });
+        }
+      }
       const ytId = extractYoutubeId(savedUrl);
 
       const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent('como hacer ' + ex.name + ' tecnica correcta')}`;
