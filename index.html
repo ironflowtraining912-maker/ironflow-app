@@ -1385,7 +1385,19 @@
           notes: stu.notes || '',
           coach_message: stu.coachMessage || '',
           student_notes: stu.studentNotes || '',
-          days: stu.days || []
+          days: (stu.days || []).map(d => ({
+            ...d,
+            items: (d.items || []).map(it => {
+              const exObj = getExercise(it.exerciseId);
+              if (!exObj) return it;
+              return {
+                ...it,
+                exerciseName: exObj.name || it.exerciseName || '',
+                exerciseMuscle: exObj.muscle || it.exerciseMuscle || '',
+                exerciseEquipment: exObj.equipment || it.exerciseEquipment || ''
+              };
+            })
+          }))
         };
         let { error } = await sbClient.from('students').upsert(payload, { onConflict: 'id' });
         if (error && (error.message || '').toLowerCase().includes('access_code')) {
@@ -4174,6 +4186,39 @@
       return EXERCISES.find(e => e.id === id);
     }
 
+    function humanizeExerciseId(id) {
+      const clean = String(id || 'Ejercicio')
+        .replace(/^custom[_-]?/i, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+      if (!clean) return 'Ejercicio personalizado';
+      return clean.replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function getExerciseOrFallback(exerciseId, itemMeta) {
+      const found = getExercise(exerciseId);
+      if (found) return found;
+      let meta = itemMeta || null;
+      if (!meta && Array.isArray(state.students)) {
+        for (const st of state.students) {
+          for (const d of (st.days || [])) {
+            const hit = (d.items || []).find(it => it && it.exerciseId === exerciseId);
+            if (hit) { meta = hit; break; }
+          }
+          if (meta) break;
+        }
+      }
+      return {
+        id: exerciseId,
+        name: (meta && meta.exerciseName) || humanizeExerciseId(exerciseId),
+        muscle: (meta && meta.exerciseMuscle) || 'Personalizado',
+        difficulty: 'Libre',
+        equipment: (meta && meta.exerciseEquipment) || 'Segun indicacion',
+        animation: 'press',
+        youtubeUrl: (meta && meta.youtubeUrl) || ''
+      };
+    }
+
     // ==========================================
     // 3. TOAST & AUDIO FEEDBACK
     // ==========================================
@@ -4410,8 +4455,7 @@
         const blockDone = bTotalSets > 0 && bDoneSets >= bTotalSets;
 
         const exercisesHtml = bItems.map(item => {
-          const ex = getExercise(item.exerciseId);
-          if (!ex) return '';
+          const ex = getExerciseOrFallback(item.exerciseId, item);
           const setsCount = parseInt(item.sets, 10) || 1;
           let allChecked = true;
           for (let s = 0; s < setsCount; s++) {
@@ -4694,7 +4738,7 @@
     }
 
     function openVideoModal(exerciseId) {
-      const ex = getExercise(exerciseId);
+      const ex = getExerciseOrFallback(exerciseId);
       if (!ex) return;
 
       animState.exercise = ex;
@@ -7210,8 +7254,7 @@
         const bodyHtml = bItems.length === 0
           ? `<div class="rounded-xl border border-dashed border-white/10 p-3 text-center text-[11px] text-zinc-500">Sin ejercicios en ${escapeHTML(bName)}. Seleccionalo arriba y asigná ejercicios.</div>`
           : bItems.map(({ item, idx }, localIdx) => {
-              const ex = getExercise(item.exerciseId);
-              if (!ex) return '';
+              const ex = getExerciseOrFallback(item.exerciseId, item);
               const colors = MUSCLE_COLORS[ex.muscle] || MUSCLE_COLORS.Pecho;
               return `
                 <div class="bg-zinc-950/75 rounded-2xl p-3 border border-white/10 space-y-2">
